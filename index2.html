@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重庆工业职业技术大学 · MES教学系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --panel: #111827;
+    --panel2: #1a2233;
+    --border: #1e2d45;
+    --border2: #243352;
+    --accent: #0ea5e9;
+    --accent2: #38bdf8;
+    --accent-glow: rgba(14,165,233,0.15);
+    --green: #22d3a0;
+    --green-bg: rgba(34,211,160,0.12);
+    --yellow: #f5c518;
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.12);
+    --purple: #a78bfa;
+    --orange: #fb923c;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #4b6380;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Noto Sans SC', sans-serif;
+    --shadow: 0 1px 4px rgba(0,0,0,0.25);
+    --shadow-md: 0 3px 12px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(14,165,233,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,233,0.04) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(11,15,26,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    padding: 0 32px; display: flex; align-items: center; height: 60px; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 600; font-size: 17px; color: var(--accent2); letter-spacing: .04em; white-space: nowrap; margin-left: 8px; }
+  .logo-icon { width: 32px; height: 32px; border: 1.5px solid var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--accent-glow); font-size: 16px; }
+  .hdiv { width: 1px; height: 28px; background: var(--border); }
+  .header-nav { display: flex; gap: 4px; }
+  .nav-item { padding: 5px 14px; border-radius: 6px; font-size: 13px; color: var(--text2); cursor: pointer; transition: all .18s; border: 1px solid transparent; }
+  .nav-item:hover { color: var(--text); background: var(--panel2); }
+  .nav-item.active { color: var(--accent2); background: var(--accent-glow); border-color: rgba(26,111,202,0.22); font-weight: 500; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .status-dot { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .status-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 7px var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.45} }
+  .header-time { font-family: var(--mono); font-size: 12px; color: var(--text3); }
+  .admin-badge { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background: rgba(109,82,200,0.10); border: 1px solid rgba(109,82,200,0.25); font-size: 12px; color: var(--purple); font-weight: 500; }
+  .admin-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple); }
+
+  /* MAIN */
+  main { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 28px 32px; }
+
+  /* PAGE HEAD */
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+  .page-head h1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  .page-head p { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: var(--mono); }
+  .head-actions { display: flex; gap: 10px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-family: var(--sans); cursor: pointer; transition: all .15s; border: 1px solid transparent; font-weight: 500; }
+  .btn-in  { background: var(--green-bg); color: var(--green); border-color: rgba(13,158,110,.28); }
+  .btn-in:hover  { background: rgba(13,158,110,.18); }
+  .btn-out { background: var(--red-bg); color: var(--red); border-color: rgba(217,79,79,.28); }
+  .btn-out:hover { background: rgba(217,79,79,.18); }
+  .btn-log { background: var(--panel); color: var(--text2); border-color: var(--border); box-shadow: var(--shadow); }
+  .btn-log:hover { border-color: var(--border2); color: var(--text); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #155db5; }
+  .btn-ghost { background: none; color: var(--text2); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--panel2); }
+
+  /* STATS */
+  .stats-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; display: flex; flex-direction: column; gap: 5px; box-shadow: var(--shadow); transition: all .18s; }
+  .stat-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); }
+  .stat-label { font-size: 10.5px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .stat-value { font-size: 24px; font-weight: 700; font-family: var(--mono); line-height: 1; }
+  .sv-blue{color:var(--accent2)} .sv-green{color:var(--green)} .sv-yellow{color:var(--yellow)}
+  .sv-purple{color:var(--purple)} .sv-red{color:var(--red)} .sv-orange{color:var(--orange)}
+  .stat-sub { font-size: 10.5px; color: var(--text3); }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .search-box { flex: 1; min-width: 240px; position: relative; }
+  .search-box input { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13.5px; padding: 9px 14px 9px 38px; border-radius: 8px; outline: none; transition: border-color .18s, box-shadow .18s; box-shadow: var(--shadow); }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .search-box input::placeholder { color: var(--text3); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 15px; pointer-events: none; }
+  .filter-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .filter-btn { padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text2); font-size: 12px; font-family: var(--sans); cursor: pointer; transition: all .14s; white-space: nowrap; box-shadow: var(--shadow); }
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+  .filter-btn.active { background: var(--accent-glow); border-color: rgba(26,111,202,.35); color: var(--accent2); font-weight: 500; }
+  .filter-btn.all.active { background: var(--green-bg); border-color: rgba(13,158,110,.35); color: var(--green); }
+  .filter-btn.warn-active { background: var(--red-bg); border-color: rgba(217,79,79,.35); color: var(--red); font-weight: 500; }
+
+  /* TABLE */
+  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(26,111,202,.07), 0 1px 3px rgba(0,0,0,.06); }
+  .table-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--panel2); }
+  .table-title { font-size: 13px; font-weight: 500; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  .result-count { font-family: var(--mono); font-size: 11.5px; color: var(--accent2); background: var(--accent-glow); border: 1px solid rgba(26,111,202,.2); padding: 2px 9px; border-radius: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: var(--panel2); color: var(--text3); font-weight: 500; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; user-select: none; cursor: pointer; transition: color .14s; }
+  thead th:hover { color: var(--text2); }
+  thead th.sorted { color: var(--accent2); }
+  tbody tr { border-bottom: 1px solid rgba(220,227,236,.7); transition: background .1s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(26,111,202,.035); }
+  tbody tr.selected { background: rgba(26,111,202,.07); }
+  td { padding: 10px 14px; vertical-align: middle; }
+  .level-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 20px; border-radius: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 0 5px; }
+  .code-cell { font-family: var(--mono); font-size: 12px; color: var(--accent2); }
+  .name-cell { font-weight: 500; color: var(--text); }
+  .spec-cell { font-size: 12px; color: var(--text3); max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stock-cell { font-family: var(--mono); font-size: 13px; font-weight: 700; text-align: right; }
+  .sk-ok { color: var(--green); } .sk-low { color: var(--red); } .sk-zero { color: var(--text3); }
+  .unit-cell { color: var(--text3); font-size: 12px; }
+  .type-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .type-buy  { background: rgba(14,165,233,.15); color: #38bdf8; border: 1px solid rgba(14,165,233,.3); }
+  .type-self { background: rgba(167,139,250,.15); color: #a78bfa; border: 1px solid rgba(167,139,250,.3); }
+  .type-prod { background: rgba(34,211,160,.15); color: #22d3a0; border: 1px solid rgba(34,211,160,.3); }
+  .action-cell { display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  tbody tr:hover .action-cell { opacity: 1; }
+  .act-btn { padding: 3px 10px; border-radius: 5px; font-size: 11px; font-family: var(--sans); cursor: pointer; border: 1px solid; transition: all .12s; font-weight: 500; }
+  .act-in  { background: var(--green-bg); color: var(--green); border-color: rgba(13,158,110,.3); }
+  .act-in:hover  { background: rgba(13,158,110,.2); }
+  .act-out { background: var(--red-bg); color: var(--red); border-color: rgba(217,79,79,.3); }
+  .act-out:hover { background: rgba(217,79,79,.2); }
+  .section-row td { padding: 5px 14px; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); background: rgba(26,111,202,.03); border-top: 1px solid var(--border); }
+  .bottom-bar { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3); background: var(--panel2); }
+  .pagination { display: flex; gap: 4px; }
+  .page-btn { padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border); background: none; color: var(--text2); font-size: 12px; cursor: pointer; transition: all .13s; }
+  .page-btn:hover { border-color: var(--border2); color: var(--text); }
+  .page-btn.cur { background: var(--accent-glow); border-color: rgba(26,111,202,.4); color: var(--accent2); font-weight: 500; }
+  .empty-state { text-align: center; padding: 56px 20px; color: var(--text3); }
+  .empty-state .icon { font-size: 38px; margin-bottom: 10px; opacity: .4; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,.35); backdrop-filter: blur(4px); z-index: 400; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.15); width: 500px; max-width: 96vw; animation: mIn .22s ease; }
+  @keyframes mIn { from{opacity:0;transform:translateY(-14px) scale(.97)} to{opacity:1;transform:none} }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .modal-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .icon-in  { background: var(--green-bg); }
+  .icon-out { background: var(--red-bg); }
+  .close-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: none; color: var(--text3); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all .13s; }
+  .close-btn:hover { border-color: var(--border2); color: var(--text); }
+  .modal-body { padding: 20px 24px; }
+  .modal-target { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; }
+  .mt-name { font-weight: 600; font-size: 14px; }
+  .mt-meta { font-size: 12px; color: var(--text3); font-family: var(--mono); margin-top: 3px; }
+  .mt-stock { margin-top: 8px; display: flex; gap: 20px; }
+  .mt-s { font-size: 12px; color: var(--text2); }
+  .mt-s span { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .form-control { background: var(--panel2); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13.5px; padding: 8px 12px; border-radius: 7px; outline: none; transition: border-color .15s, box-shadow .15s; width: 100%; }
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  select.form-control { cursor: pointer; }
+  textarea.form-control { resize: vertical; min-height: 68px; }
+  .preview-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .pb-label { color: var(--text2); font-size: 12px; }
+  .pb-val { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+  .pb-arrow { color: var(--text3); }
+  .modal-footer { padding: 14px 24px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--border); }
+
+  /* LOG PANEL */
+  .log-panel { position: fixed; right: 0; top: 0; bottom: 0; width: 500px; background: var(--panel); border-left: 1px solid var(--border); box-shadow: -4px 0 24px rgba(0,0,0,.1); z-index: 300; transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+  .log-panel.open { transform: translateX(0); }
+  .log-header { padding: 18px 22px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: center; justify-content: space-between; }
+  .log-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .log-count { font-family: var(--mono); font-size: 11px; background: var(--accent-glow); border: 1px solid rgba(26,111,202,.2); color: var(--accent2); padding: 2px 8px; border-radius: 20px; }
+  .log-filter { display: flex; gap: 5px; padding: 12px 22px; border-bottom: 1px solid var(--border); }
+  .log-body { flex: 1; overflow-y: auto; padding: 10px 22px; }
+  .log-body::-webkit-scrollbar { width: 4px; }
+  .log-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .log-empty { text-align: center; padding: 50px 0; color: var(--text3); font-size: 13px; }
+  .log-item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid rgba(220,227,236,.6); }
+  .log-item:last-child { border-bottom: none; }
+  .li-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .li-in  { background: var(--green-bg); }
+  .li-out { background: var(--red-bg); }
+  .li-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .li-code { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .li-meta { font-size: 11.5px; color: var(--text2); margin-top: 4px; }
+  .li-rem  { font-size: 11px; color: var(--text3); margin-top: 3px; font-style: italic; }
+  .log-right { text-align: right; flex-shrink: 0; }
+  .lq { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+  .lq-in  { color: var(--green); }
+  .lq-out { color: var(--red); }
+  .lt { font-size: 10.5px; color: var(--text3); margin-top: 2px; }
+
+  /* DETAIL PANEL */
+  .detail-panel { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; background: var(--panel); border-left: 1px solid var(--border); box-shadow: -3px 0 16px rgba(0,0,0,.08); z-index: 290; transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+  .detail-panel.open { transform: translateX(0); }
+  .detail-header { padding: 18px 22px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: flex-start; justify-content: space-between; }
+  .detail-title { font-size: 16px; font-weight: 700; }
+  .detail-code { font-family: var(--mono); font-size: 12px; color: var(--accent2); margin-top: 4px; }
+  .detail-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+  .detail-body::-webkit-scrollbar { width: 4px; }
+  .detail-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .ds { margin-bottom: 20px; }
+  .ds-title { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .ds-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .d-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(220,227,236,.5); }
+  .d-row:last-child { border-bottom: none; }
+  .d-key { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+  .d-val { font-size: 13px; color: var(--text); text-align: right; font-weight: 500; }
+  .d-stock-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .d-stock-label { font-size: 12px; color: var(--text2); }
+  .d-stock-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .d-stock-val { font-family: var(--mono); font-weight: 700; font-size: 22px; }
+  .d-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .d-btn { padding: 9px 0; border-radius: 8px; font-size: 13px; font-family: var(--sans); cursor: pointer; font-weight: 500; text-align: center; border: 1px solid; transition: all .13s; }
+
+  /* SIDE OVERLAY */
+  .side-overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,.18); z-index: 280; }
+  .side-overlay.show { display: block; }
+
+  /* TOAST */
+  .toast-wrap { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { background: var(--text); color: #fff; padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 20px rgba(0,0,0,.18); display: flex; align-items: center; gap: 8px; animation: tIn .25s ease, tOut .3s ease 2.3s forwards; }
+  @keyframes tIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+  @keyframes tOut { to{opacity:0;transform:translateY(6px)} }
+  .t-ok   { background: var(--green); }
+  .t-err  { background: var(--red); }
+  .t-warn { background: var(--yellow); color: #fff; }
+
+  @media(max-width:900px) {
+    main { padding: 14px 16px; }
+    .stats-bar { grid-template-columns: repeat(3,1fr); }
+    .log-panel, .detail-panel { width: 100%; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ══ PAGE SWITCHING ══ */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ══ BOM PAGE ══ */
+  .bom-layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  
+  /* Tree panel */
+  .bom-tree-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .bom-tree-header { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: center; justify-content: space-between; }
+  .bom-tree-title { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .bom-tree-body { padding: 10px 8px; min-height: 500px; max-height: 680px; overflow-y: auto; }
+  .bom-tree-body::-webkit-scrollbar { width: 4px; }
+  .bom-tree-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .tree-node { user-select: none; }
+  .tree-row {
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 7px;
+    cursor: pointer; transition: background .12s; position: relative;
+  }
+  .tree-row:hover { background: rgba(14,165,233,.07); }
+  .tree-row.selected { background: rgba(14,165,233,.14); }
+  .tree-toggle { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 10px; cursor: pointer; flex-shrink: 0; transition: transform .18s; }
+  .tree-toggle.open { transform: rotate(90deg); }
+  .tree-toggle.leaf { cursor: default; opacity: 0; }
+  .tree-icon { font-size: 14px; flex-shrink: 0; }
+  .tree-label { flex: 1; min-width: 0; }
+  .tree-name { font-size: 13px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-code { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+  .tree-badge { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 3px; flex-shrink: 0; }
+  .tree-children { padding-left: 22px; display: none; }
+  .tree-children.open { display: block; }
+  .tree-connector { position: absolute; left: -14px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+
+  /* BOM detail panel */
+  .bom-detail-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  /* BOM header card */
+  .bom-hero { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .bom-hero-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+  .bom-hero-name { font-size: 20px; font-weight: 700; }
+  .bom-hero-code { font-family: var(--mono); font-size: 12px; color: var(--accent2); margin-top: 4px; }
+  .bom-hero-actions { display: flex; gap: 8px; }
+  .bom-meta-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .bom-meta-item { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .bom-meta-label { font-size: 10.5px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+  .bom-meta-val { font-size: 14px; font-weight: 600; margin-top: 4px; }
+
+  /* BOM children table */
+  .bom-children-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .bom-card-header { padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: center; justify-content: space-between; }
+  .bom-card-title { font-size: 13px; font-weight: 500; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  .bom-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bom-table th { background: var(--panel2); color: var(--text3); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; white-space: nowrap; }
+  .bom-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .bom-table tr:last-child td { border-bottom: none; }
+  .bom-table tbody tr:hover td { background: rgba(14,165,233,.04); }
+  .bom-empty { text-align: center; padding: 36px; color: var(--text3); font-size: 13px; }
+
+  /* BOM summary card */
+  .bom-summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .bom-summary-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-top: 14px; }
+  .bom-sum-item { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .bom-sum-num { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+  .bom-sum-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .bom-sum-pct { font-size: 11px; font-family: var(--mono); margin-top: 2px; }
+
+  /* BOM edit modal */
+  .bom-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,.5); backdrop-filter: blur(4px); z-index: 400; align-items: center; justify-content: center; }
+  .bom-modal-overlay.show { display: flex; }
+  .bom-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); width: 520px; max-width: 96vw; animation: mIn .22s ease; }
+  .bom-modal .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .bom-modal .modal-body { padding: 20px 24px; }
+  .bom-modal .modal-footer { padding: 14px 24px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--border); }
+
+  /* inline edit tag on tree row */
+  .tree-row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+  .tree-row:hover .tree-row-actions { opacity: 1; }
+  .tree-act { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--border); background: none; color: var(--text3); cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; transition: all .12s; }
+  .tree-act:hover { border-color: var(--border2); color: var(--text); background: var(--panel2); }
+  .tree-act.del:hover { border-color: rgba(248,113,113,.4); color: var(--red); }
+
+  /* path breadcrumb */
+  .bom-path { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); margin-bottom: 14px; flex-wrap: wrap; }
+  .bom-path-seg { cursor: pointer; transition: color .12s; }
+  .bom-path-seg:hover { color: var(--accent2); }
+  .bom-path-sep { color: var(--border2); }
+  .bom-path-cur { color: var(--text2); }
+  /* ══ ACL PAGE ══ */
+  .acl-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  .acl-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .acl-panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: center; justify-content: space-between; }
+  .acl-panel-title { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .role-list { padding: 8px; }
+  .role-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 8px; cursor: pointer; transition: background .13s; border: 1px solid transparent;
+  }
+  .role-item:hover { background: var(--panel2); }
+  .role-item.selected { background: var(--accent-glow); border-color: rgba(14,165,233,.25); }
+  .role-avatar { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .role-info { flex: 1; min-width: 0; }
+  .role-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .role-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .role-count { font-family: var(--mono); font-size: 11px; color: var(--text3); flex-shrink: 0; }
+
+  .acl-right { display: flex; flex-direction: column; gap: 16px; }
+  .acl-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .acl-card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; align-items: center; justify-content: space-between; }
+  .acl-card-title { font-size: 13px; font-weight: 600; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+
+  /* permission grid */
+  .perm-grid { padding: 18px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .perm-module { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .perm-module-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+  .perm-rows { display: flex; flex-direction: column; gap: 7px; }
+  .perm-row { display: flex; align-items: center; justify-content: space-between; }
+  .perm-label { font-size: 12px; color: var(--text2); }
+  .toggle-wrap { position: relative; width: 36px; height: 20px; }
+  .toggle-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track {
+    position: absolute; inset: 0; border-radius: 20px; cursor: pointer;
+    background: var(--border2); transition: background .2s;
+  }
+  .toggle-track::after {
+    content: ''; position: absolute; left: 3px; top: 3px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .toggle-wrap input:checked + .toggle-track { background: var(--green); }
+  .toggle-wrap input:checked + .toggle-track::after { transform: translateX(16px); }
+  .toggle-wrap input:disabled + .toggle-track { opacity: .4; cursor: not-allowed; }
+
+  /* user table */
+  .user-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .user-table th { background: var(--panel2); color: var(--text3); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 16px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; }
+  .user-table td { padding: 10px 16px; border-bottom: 1px solid rgba(30,45,69,.5); vertical-align: middle; }
+  .user-table tr:last-child td { border-bottom: none; }
+  .user-table tr:hover td { background: rgba(14,165,233,.03); }
+  .user-avatar-sm { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .online-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+  .online-dot.on  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .online-dot.off { background: var(--text3); }
+
+  /* user modal */
+  .acl-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,.5); backdrop-filter: blur(4px); z-index: 400; align-items: center; justify-content: center; }
+  .acl-modal-overlay.show { display: flex; }
+  .acl-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); width: 480px; max-width: 96vw; animation: mIn .22s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-icon">⚙️</div>重庆工业职业技术大学 · MES教学</div>
+  <div class="hdiv"></div>
+  <nav class="header-nav">
+    <div class="nav-item active" onclick="switchPage('query')">物料查询</div>
+    <div class="nav-item" onclick="switchPage('bom')">BOM管理</div>
+    <div class="nav-item" onclick="switchPage('stock')" style="opacity:.5;cursor:not-allowed" title="即将上线">库存台账</div>
+    <div class="nav-item" onclick="switchPage('purchase')" style="opacity:.5;cursor:not-allowed" title="即将上线">采购计划</div>
+    <div class="nav-item" onclick="switchPage('acl')">权限管理</div>
+  </nav>
+  <div class="header-right">
+    <div class="status-dot">系统在线</div>
+    <div class="header-time" id="clock">--:--:--</div>
+    <div class="admin-badge"><span class="dot"></span>管理员：admin</div>
+  </div>
+</header>
+
+<main>
+<!-- ══ PAGE: 物料查询 ══ -->
+<div class="page active" id="page-query">
+  <div class="page-head">
+    <div>
+      <h1>智能液压缸 · 物料管理</h1>
+      <p style="font-size:12px;color:var(--text3);margin-top:4px;font-family:var(--mono);letter-spacing:0.03em">智能液压缸BOM表 · 结构层级 · 实时库存跟踪</p>
+
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-in"  onclick="openModal('in',null)">📥 入库登记</button>
+      <button class="btn btn-out" onclick="openModal('out',null)">📤 出库登记</button>
+      <button class="btn btn-log" onclick="openLog()">📋 操作记录</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-label">物料总数</div><div class="stat-value sv-blue" id="st-total">27</div><div class="stat-sub">全部层级</div></div>
+    <div class="stat-card"><div class="stat-label">库存充足</div><div class="stat-value sv-green" id="st-ok">—</div><div class="stat-sub">库存 ≥ 10</div></div>
+    <div class="stat-card"><div class="stat-label">库存不足</div><div class="stat-value sv-red" id="st-low">—</div><div class="stat-sub">库存 &lt; 10</div></div>
+    <div class="stat-card"><div class="stat-label">今日入库</div><div class="stat-value sv-green" id="st-in">0</div><div class="stat-sub">笔操作</div></div>
+    <div class="stat-card"><div class="stat-label">今日出库</div><div class="stat-value sv-red" id="st-out">0</div><div class="stat-sub">笔操作</div></div>
+    <div class="stat-card"><div class="stat-label">操作记录</div><div class="stat-value sv-purple" id="st-logs">0</div><div class="stat-sub">历史总计</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="搜索物料名称、编码、规格…" oninput="applyFilters()">
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn all active" id="fb-all" onclick="setCategory('全部')">全部</button>
+      <button class="filter-btn" onclick="setCategory('1.1')">机械结构件</button>
+      <button class="filter-btn" onclick="setCategory('1.2')">密封与辅件</button>
+      <button class="filter-btn" onclick="setCategory('1.3')">智能模块</button>
+      <button class="filter-btn" onclick="setCategory('1.4')">液压辅件</button>
+      <button class="filter-btn" onclick="setCategory('1.5')">紧固件</button>
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn" onclick="setType('外购')">外购</button>
+      <button class="filter-btn" onclick="setType('自制/外协')">自制/外协</button>
+      <button class="filter-btn" id="fb-low" onclick="filterLow()">⚠ 库存不足</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header-bar">
+      <div class="table-title">物料清单 <span class="result-count" id="resultCount">27 条</span></div>
+      <div style="font-size:12px;color:var(--text3)">点击行查看详情 · 悬停行显示快捷按钮</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('level')">层级</th>
+          <th onclick="sortBy('code')">物料编码</th>
+          <th onclick="sortBy('name')">物料名称</th>
+          <th>规格/型号</th>
+          <th onclick="sortBy('stock')" style="text-align:right">库存数量</th>
+          <th>单位</th>
+          <th onclick="sortBy('type')">物料类型</th>
+          <th>备注</th>
+          <th style="min-width:120px">快捷操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="bottom-bar">
+      <span id="bottomInfo"></span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div><!-- /page-query -->
+
+<!-- ══ PAGE: BOM管理 ══ -->
+<div class="page" id="page-bom">
+  <div class="page-head">
+    <div>
+      <h1>BOM 管理</h1>
+      <p>智能液压缸总成 · 结构层级树 · 物料清单维护</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-in" onclick="openBomModal('add', null)">＋ 新增节点</button>
+      <button class="btn btn-log" onclick="expandAll()">展开全部</button>
+      <button class="btn btn-ghost" onclick="collapseAll()">折叠全部</button>
+      <button class="btn btn-ghost" onclick="exportBomCsv()" title="导出BOM为CSV">📤 导出</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px" id="bom-stats-bar">
+    <div class="stat-card"><div class="stat-label">节点总数</div><div class="stat-value sv-blue" id="bs-total">—</div><div class="stat-sub">含分组节点</div></div>
+    <div class="stat-card"><div class="stat-label">外购件</div><div class="stat-value sv-green" id="bs-buy">—</div><div class="stat-sub">采购物料</div></div>
+    <div class="stat-card"><div class="stat-label">自制/外协</div><div class="stat-value sv-purple" id="bs-self">—</div><div class="stat-sub">加工物料</div></div>
+    <div class="stat-card"><div class="stat-label">最大层深</div><div class="stat-value sv-yellow" id="bs-depth">—</div><div class="stat-sub">层</div></div>
+    <div class="stat-card"><div class="stat-label">库存不足</div><div class="stat-value sv-red" id="bs-low">—</div><div class="stat-sub">需补货节点</div></div>
+  </div>
+
+  <div class="bom-layout">
+    <!-- LEFT: Tree -->
+    <div class="bom-tree-panel">
+      <div class="bom-tree-header">
+        <span class="bom-tree-title">🌲 结构树</span>
+        <span style="font-size:11px;color:var(--text3)" id="bom-tree-count">— 节点</span>
+      </div>
+      <div style="padding:8px 10px;border-bottom:1px solid var(--border)">
+        <div style="position:relative">
+          <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none">🔍</span>
+          <input type="text" id="bomSearch" placeholder="搜索节点…" oninput="renderBomTree()"
+            style="width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:6px 10px 6px 28px;border-radius:6px;outline:none;font-family:var(--sans)">
+        </div>
+      </div>
+      <div class="bom-tree-body" id="bomTree"></div>
+    </div>
+
+    <!-- RIGHT: Detail -->
+    <div class="bom-detail-panel" id="bomDetail">
+      <!-- shown when nothing selected -->
+      <div id="bom-placeholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;background:var(--panel);border:1px solid var(--border);border-radius:12px;color:var(--text3);gap:12px">
+        <div style="font-size:48px;opacity:.25">🏗</div>
+        <div style="font-size:14px">请在左侧树形结构中选择一个节点</div>
+        <div style="font-size:12px;opacity:.6">点击节点查看详情，或点击 ＋ 新增节点</div>
+      </div>
+      <!-- filled dynamically -->
+      <div id="bom-node-detail" style="display:none">
+        <div class="bom-path" id="bom-breadcrumb"></div>
+        <div class="bom-hero">
+          <div class="bom-hero-top">
+            <div>
+              <div class="bom-hero-name" id="bh-name">—</div>
+              <div class="bom-hero-code" id="bh-code">—</div>
+            </div>
+            <div class="bom-hero-actions">
+              <button class="btn btn-in" style="padding:6px 14px;font-size:12px" onclick="openBomModal('add', selectedBomCode)">＋ 子节点</button>
+              <button class="btn btn-log" style="padding:6px 14px;font-size:12px" onclick="openBomModal('edit', selectedBomCode)">✏ 编辑</button>
+              <button class="btn btn-out" style="padding:6px 14px;font-size:12px" onclick="deleteBomNode(selectedBomCode)">🗑 删除</button>
+            </div>
+          </div>
+          <div class="bom-meta-grid">
+            <div class="bom-meta-item"><div class="bom-meta-label">层级</div><div class="bom-meta-val" id="bh-level">—</div></div>
+            <div class="bom-meta-item"><div class="bom-meta-label">数量</div><div class="bom-meta-val" id="bh-qty">—</div></div>
+            <div class="bom-meta-item"><div class="bom-meta-label">物料类型</div><div class="bom-meta-val" id="bh-type">—</div></div>
+            <div class="bom-meta-item"><div class="bom-meta-label">当前库存</div><div class="bom-meta-val" id="bh-stock">—</div></div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--text3);line-height:1.6">
+            <b style="color:var(--text2)">规格：</b><span id="bh-spec">—</span>　
+            <b style="color:var(--text2)">备注：</b><span id="bh-remark">—</span>
+          </div>
+        </div>
+
+        <!-- children -->
+        <div class="bom-children-card">
+          <div class="bom-card-header">
+            <div class="bom-card-title">下级子件清单 <span class="result-count" id="bh-child-count">0 项</span></div>
+            <button class="btn btn-in" style="padding:5px 12px;font-size:11px" onclick="openBomModal('add', selectedBomCode)">＋ 添加子件</button>
+          </div>
+          <div id="bh-children-wrap">
+            <div class="bom-empty">该节点暂无子件</div>
+          </div>
+        </div>
+
+        <!-- BOM summary (only on root) -->
+        <div class="bom-summary-card" id="bom-summary-section" style="display:none">
+          <div style="font-size:13px;font-weight:600;color:var(--text2)">📊 BOM 汇总统计</div>
+          <div class="bom-summary-grid" id="bomSummaryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-bom -->
+
+<!-- ══ PAGE: 库存台账 ══ -->
+<div class="page" id="page-stock">
+  <div class="page-head">
+    <div>
+      <h1>库存台账</h1>
+      <p>实时库存 · 出入库流水 · 库存趋势分析</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-in"  onclick="openModal('in',null)">📥 入库</button>
+      <button class="btn btn-out" onclick="openModal('out',null)">📤 出库</button>
+      <button class="btn btn-log" onclick="exportLedgerCsv()">📤 导出台账</button>
+    </div>
+  </div>
+
+  <!-- 统计卡 -->
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px">
+    <div class="stat-card"><div class="stat-label">物料品种</div><div class="stat-value sv-blue" id="sl-total">—</div><div class="stat-sub">种</div></div>
+    <div class="stat-card"><div class="stat-label">库存总值</div><div class="stat-value sv-green" id="sl-sum">—</div><div class="stat-sub">件/套/个</div></div>
+    <div class="stat-card"><div class="stat-label">库存充足</div><div class="stat-value sv-green" id="sl-ok">—</div><div class="stat-sub">≥10件</div></div>
+    <div class="stat-card"><div class="stat-label">库存预警</div><div class="stat-value sv-yellow" id="sl-warn">—</div><div class="stat-sub">1–9件</div></div>
+    <div class="stat-card"><div class="stat-label">零库存</div><div class="stat-value sv-red" id="sl-zero">—</div><div class="stat-sub">需紧急补货</div></div>
+    <div class="stat-card"><div class="stat-label">流水记录</div><div class="stat-value sv-purple" id="sl-logs">—</div><div class="stat-sub">历史笔数</div></div>
+  </div>
+
+  <!-- 库存健康度可视化 -->
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span style="font-size:13px;font-weight:600;color:var(--text2)">📊 库存健康度概览</span>
+      <div style="display:flex;gap:14px;font-size:11px;color:var(--text3)">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--green);margin-right:4px"></span>充足(≥10)</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--yellow);margin-right:4px"></span>预警(1-9)</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red);margin-right:4px"></span>零库存</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap" id="stockHeatmap"></div>
+  </div>
+
+  <!-- 台账表格 -->
+  <div class="table-wrap">
+    <div class="table-header-bar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="table-title">库存明细 <span class="result-count" id="ledger-count">—</span></div>
+        <div style="display:flex;gap:5px">
+          <button class="filter-btn active" id="lf-all" onclick="setLedgerFilter('全部')">全部</button>
+          <button class="filter-btn" onclick="setLedgerFilter('充足')">✅ 充足</button>
+          <button class="filter-btn" onclick="setLedgerFilter('预警')">⚠ 预警</button>
+          <button class="filter-btn" onclick="setLedgerFilter('零库存')">❌ 零库存</button>
+        </div>
+      </div>
+      <div style="position:relative">
+        <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none">🔍</span>
+        <input type="text" id="ledgerSearch" placeholder="搜索…" oninput="renderLedger()"
+          style="background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:6px 10px 6px 28px;border-radius:6px;outline:none;font-family:var(--sans);width:180px">
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>物料编码</th><th>物料名称</th><th>类别</th>
+        <th style="text-align:right">当前库存</th><th>单位</th>
+        <th style="text-align:right">安全库存</th>
+        <th style="text-align:right">入库累计</th><th style="text-align:right">出库累计</th>
+        <th>状态</th><th>最近操作</th><th>操作</th>
+      </tr></thead>
+      <tbody id="ledgerBody"></tbody>
+    </table>
+    <div class="bottom-bar"><span id="ledger-info">—</span></div>
+  </div>
+
+  <!-- 流水记录 -->
+  <div style="margin-top:18px;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)">
+    <div class="table-header-bar">
+      <div class="table-title">📋 出入库流水 <span class="result-count" id="flow-count">0</span></div>
+      <div style="display:flex;gap:5px">
+        <button class="filter-btn active" onclick="setFlowFilter('全部')">全部</button>
+        <button class="filter-btn" onclick="setFlowFilter('入库')">📥 入库</button>
+        <button class="filter-btn" onclick="setFlowFilter('出库')">📤 出库</button>
+      </div>
+    </div>
+    <div id="flowList" style="max-height:320px;overflow-y:auto;padding:8px 0">
+      <div style="text-align:center;padding:40px;color:var(--text3);font-size:13px">暂无流水记录</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: 采购计划 ══ -->
+<div class="page" id="page-purchase">
+  <div class="page-head">
+    <div>
+      <h1>采购计划</h1>
+      <p>智能补货建议 · 采购单管理 · 供应商跟踪</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-in" onclick="autoGenPlan()">⚡ 智能生成计划</button>
+      <button class="btn btn-log" onclick="openPurchaseModal(null)">＋ 手动新增</button>
+      <button class="btn btn-ghost" onclick="exportPurchaseCsv()">📤 导出</button>
+    </div>
+  </div>
+
+  <!-- 采购统计 -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+    <div class="stat-card"><div class="stat-label">待采购</div><div class="stat-value sv-red" id="pc-pending">—</div><div class="stat-sub">条计划</div></div>
+    <div class="stat-card"><div class="stat-label">采购中</div><div class="stat-value sv-yellow" id="pc-ordered">—</div><div class="stat-sub">条在途</div></div>
+    <div class="stat-card"><div class="stat-label">已到货</div><div class="stat-value sv-green" id="pc-done">—</div><div class="stat-sub">条完成</div></div>
+    <div class="stat-card"><div class="stat-label">紧急需求</div><div class="stat-value sv-red" id="pc-urgent">—</div><div class="stat-sub">零库存物料</div></div>
+    <div class="stat-card"><div class="stat-label">本月预算</div><div class="stat-value sv-purple" id="pc-budget">—</div><div class="stat-sub">万元（估算）</div></div>
+  </div>
+
+  <!-- 紧急预警横幅 -->
+  <div id="urgentBanner" style="display:none;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+    <span style="font-size:20px">🚨</span>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:600;color:var(--red)">紧急补货预警</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px" id="urgentText">—</div>
+    </div>
+    <button class="btn btn-out" style="padding:5px 14px;font-size:12px" onclick="autoGenPlan()">立即生成采购单</button>
+  </div>
+
+  <!-- 采购计划表 -->
+  <div class="table-wrap">
+    <div class="table-header-bar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="table-title">采购计划列表 <span class="result-count" id="plan-count">0</span></div>
+        <div style="display:flex;gap:5px">
+          <button class="filter-btn active" id="pf-all" onclick="setPlanFilter('全部')">全部</button>
+          <button class="filter-btn" onclick="setPlanFilter('待采购')">待采购</button>
+          <button class="filter-btn" onclick="setPlanFilter('采购中')">采购中</button>
+          <button class="filter-btn" onclick="setPlanFilter('已到货')">已到货</button>
+          <button class="filter-btn" onclick="setPlanFilter('已取消')">已取消</button>
+        </div>
+      </div>
+      <div style="position:relative">
+        <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none">🔍</span>
+        <input type="text" id="planSearch" placeholder="搜索物料…" oninput="renderPurchasePlan()"
+          style="background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:6px 10px 6px 28px;border-radius:6px;outline:none;font-family:var(--sans);width:180px">
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>采购单号</th><th>物料编码</th><th>物料名称</th>
+        <th style="text-align:right">当前库存</th>
+        <th style="text-align:right">建议采购量</th><th>单位</th>
+        <th>优先级</th><th>状态</th><th>计划到货</th><th>供应商</th><th>操作</th>
+      </tr></thead>
+      <tbody id="planBody"></tbody>
+    </table>
+    <div class="bottom-bar"><span id="plan-info">—</span></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: 权限管理 ══ -->
+<div class="page" id="page-acl">
+  <div class="page-head">
+    <div>
+      <h1>权限管理</h1>
+      <p>重庆工业职业技术大学 · MES教学</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-in" onclick="openUserModal(null)">＋ 新增人员</button>
+      <button class="btn btn-log" onclick="openRoleModal()">⚙ 新增角色</button>
+    </div>
+  </div>
+
+  <!-- 统计 -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px" id="acl-stats-bar">
+    <div class="stat-card"><div class="stat-label">角色数量</div><div class="stat-value sv-purple" id="as-roles">—</div><div class="stat-sub">已配置角色</div></div>
+    <div class="stat-card"><div class="stat-label">人员总数</div><div class="stat-value sv-blue"   id="as-users">—</div><div class="stat-sub">已注册账号</div></div>
+    <div class="stat-card"><div class="stat-label">在线人员</div><div class="stat-value sv-green"  id="as-online">—</div><div class="stat-sub">当前在线</div></div>
+    <div class="stat-card"><div class="stat-label">禁用账号</div><div class="stat-value sv-red"    id="as-banned">—</div><div class="stat-sub">已停用</div></div>
+    <div class="stat-card"><div class="stat-label">权限模块</div><div class="stat-value sv-yellow" id="as-modules">5</div><div class="stat-sub">功能模块</div></div>
+  </div>
+
+  <div class="acl-layout">
+    <!-- 左：角色列表 -->
+    <div class="acl-panel">
+      <div class="acl-panel-header">
+        <span class="acl-panel-title">👥 角色列表</span>
+        <button class="act-btn act-in" onclick="openRoleModal()">＋ 新增</button>
+      </div>
+      <div class="role-list" id="roleList"></div>
+    </div>
+
+    <!-- 右：角色详情 + 人员 -->
+    <div class="acl-right">
+
+      <!-- 角色权限配置 -->
+      <div class="acl-card">
+        <div class="acl-card-header">
+          <div class="acl-card-title">🔐 权限配置 <span class="result-count" id="acl-role-name">请选择角色</span></div>
+          <button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="savePerms()">保存权限</button>
+        </div>
+        <div id="permGrid" class="perm-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text3);font-size:13px">← 请先选择左侧角色</div>
+        </div>
+      </div>
+
+      <!-- 该角色人员列表 -->
+      <div class="acl-card">
+        <div class="acl-card-header">
+          <div class="acl-card-title">🧑‍🏭 该角色人员 <span class="result-count" id="acl-user-count">0 人</span></div>
+          <button class="btn btn-in" style="padding:5px 14px;font-size:12px" onclick="openUserModal(null)">＋ 添加人员</button>
+        </div>
+        <table class="user-table">
+          <thead><tr>
+            <th>人员</th><th>工号</th><th>部门/岗位</th><th>联系方式</th><th>状态</th><th>最近登录</th><th>操作</th>
+          </tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- /main inner wrap -->
+</main>
+<div class="side-overlay" id="sideOverlay" onclick="closeSides()"></div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <div><div class="detail-title" id="dn-name">—</div><div class="detail-code" id="dn-code">—</div></div>
+    <button class="close-btn" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-body">
+    <div class="d-stock-box">
+      <div><div class="d-stock-label">当前库存</div><div class="d-stock-sub" id="dn-stock-status">—</div></div>
+      <div class="d-stock-val" id="dn-stock-val">—</div>
+    </div>
+    <div class="d-btns">
+      <button class="d-btn" style="background:var(--green-bg);color:var(--green);border-color:rgba(13,158,110,.3)" onclick="openModal('in',currentCode)">📥 入库</button>
+      <button class="d-btn" style="background:var(--red-bg);color:var(--red);border-color:rgba(217,79,79,.3)"     onclick="openModal('out',currentCode)">📤 出库</button>
+    </div>
+    <div class="ds"><div class="ds-title">基本信息</div>
+      <div class="d-row"><span class="d-key">物料编码</span><span class="d-val" id="dn-code2">—</span></div>
+      <div class="d-row"><span class="d-key">层级编号</span><span class="d-val" id="dn-level">—</span></div>
+      <div class="d-row"><span class="d-key">所属分类</span><span class="d-val" id="dn-cat">—</span></div>
+      <div class="d-row"><span class="d-key">物料类型</span><span class="d-val" id="dn-type">—</span></div>
+    </div>
+    <div class="ds"><div class="ds-title">规格参数</div>
+      <div class="d-row"><span class="d-key">规格/型号</span><span class="d-val" id="dn-spec" style="word-break:break-all;white-space:normal;text-align:right">—</span></div>
+      <div class="d-row"><span class="d-key">BOM数量</span><span class="d-val" id="dn-qty">—</span></div>
+      <div class="d-row"><span class="d-key">单位</span><span class="d-val" id="dn-unit">—</span></div>
+    </div>
+    <div class="ds"><div class="ds-title">备注说明</div>
+      <div style="padding:11px 13px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text2);line-height:1.6" id="dn-remark">—</div>
+    </div>
+    <div class="ds"><div class="ds-title">最近操作</div>
+      <div id="dn-recent" style="font-size:12px;color:var(--text3)">暂无记录</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG PANEL -->
+<div class="log-panel" id="logPanel">
+  <div class="log-header">
+    <div class="log-title">📋 出入库记录 <span class="log-count" id="logCount">0</span></div>
+    <button class="close-btn" onclick="closeLog()">✕</button>
+  </div>
+  <div class="log-filter">
+    <button class="filter-btn all active" onclick="setLogFilter('全部')">全部</button>
+    <button class="filter-btn" onclick="setLogFilter('入库')">📥 入库</button>
+    <button class="filter-btn" onclick="setLogFilter('出库')">📤 出库</button>
+  </div>
+  <div class="log-body" id="logBody"><div class="log-empty">暂无操作记录</div></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="modal-icon" id="m-icon">📥</div>
+        <span id="m-title">入库登记</span>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-target">
+        <div class="mt-name" id="mt-name">请选择物料</div>
+        <div class="mt-meta" id="mt-meta"></div>
+        <div class="mt-stock" id="mt-stock" style="display:none">
+          <div class="mt-s">当前库存：<span id="mt-cur" style="color:var(--green)">—</span></div>
+          <div class="mt-s">单位：<span id="mt-unit" style="color:var(--text)">—</span></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>选择物料 *</label>
+          <select class="form-control" id="m-mat" onchange="onMatChange()"><option value="">— 请选择 —</option></select>
+        </div>
+        <div class="form-group">
+          <label id="m-qty-lbl">入库数量 *</label>
+          <input type="number" class="form-control" id="m-qty" min="1" placeholder="请输入数量" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>经办人</label>
+          <input type="text" class="form-control" id="m-op" value="admin">
+        </div>
+        <div class="form-group">
+          <label>单据编号</label>
+          <input type="text" class="form-control" id="m-docno" placeholder="自动生成">
+        </div>
+        <div class="form-group">
+          <label>仓库/库位</label>
+          <select class="form-control" id="m-ware">
+            <option>主仓库 A区</option>
+            <option>主仓库 B区</option>
+            <option>备件库</option>
+            <option>生产线边库</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>备注</label>
+          <textarea class="form-control" id="m-rem" placeholder="可填写备注信息（可选）…"></textarea>
+        </div>
+      </div>
+      <div class="preview-box" id="previewBox" style="display:none">
+        <span class="pb-label">操作后库存预览</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="pb-val" id="pb-before" style="color:var(--text3)">—</span>
+          <span class="pb-arrow">→</span>
+          <span class="pb-val" id="pb-after">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">取 消</button>
+      <button class="btn btn-primary" id="m-submit" onclick="submitModal()">确认入库</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOM MODAL -->
+<div class="bom-modal-overlay" id="bomModalOverlay">
+  <div class="bom-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="modal-icon icon-in" id="bm-icon">🌿</div>
+        <span id="bm-title">新增 BOM 节点</span>
+      </div>
+      <button class="close-btn" onclick="closeBomModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bm-parent-info" style="background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text2);display:none">
+        <b style="color:var(--text3)">父节点：</b><span id="bm-parent-label">—</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>物料编码 *</label>
+          <input class="form-control" id="bm-code" placeholder="如 10201">
+        </div>
+        <div class="form-group">
+          <label>物料名称 *</label>
+          <input class="form-control" id="bm-name" placeholder="如 活塞密封">
+        </div>
+        <div class="form-group full">
+          <label>规格/型号</label>
+          <input class="form-control" id="bm-spec" placeholder="如 φ200×500，45#钢">
+        </div>
+        <div class="form-group">
+          <label>数量</label>
+          <input class="form-control" id="bm-qty" placeholder="如 1">
+        </div>
+        <div class="form-group">
+          <label>单位</label>
+          <select class="form-control" id="bm-unit">
+            <option>件</option><option>套</option><option>根</option>
+            <option>个</option><option>米</option><option>组</option><option>若干</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>物料类型</label>
+          <select class="form-control" id="bm-type">
+            <option>外购</option><option>自制/外协</option><option>成品</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>初始库存</label>
+          <input type="number" class="form-control" id="bm-stock" placeholder="0" min="0">
+        </div>
+        <div class="form-group full">
+          <label>备注</label>
+          <input class="form-control" id="bm-remark" placeholder="可选备注">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeBomModal()">取 消</button>
+      <button class="btn btn-primary" id="bm-submit" onclick="submitBomModal()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACL: USER MODAL -->
+<div class="acl-modal-overlay" id="userModalOverlay">
+  <div class="acl-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="modal-icon icon-in" id="um-icon">🧑‍🏭</div>
+        <span id="um-title">新增人员</span>
+      </div>
+      <button class="close-btn" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>姓名 *</label>
+          <input class="form-control" id="um-name" placeholder="真实姓名">
+        </div>
+        <div class="form-group">
+          <label>工号 *</label>
+          <input class="form-control" id="um-empid" placeholder="如 EMP001">
+        </div>
+        <div class="form-group">
+          <label>登录账号 *</label>
+          <input class="form-control" id="um-account" placeholder="登录用户名">
+        </div>
+        <div class="form-group">
+          <label>初始密码</label>
+          <input type="password" class="form-control" id="um-pwd" placeholder="默认 123456">
+        </div>
+        <div class="form-group">
+          <label>所属角色 *</label>
+          <select class="form-control" id="um-role"></select>
+        </div>
+        <div class="form-group">
+          <label>部门/岗位</label>
+          <input class="form-control" id="um-dept" placeholder="如 生产车间 / 仓储部">
+        </div>
+        <div class="form-group full">
+          <label>联系方式</label>
+          <input class="form-control" id="um-phone" placeholder="手机号或内线">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUserModal()">取 消</button>
+      <button class="btn btn-primary" onclick="submitUserModal()">确认保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACL: ROLE MODAL -->
+<div class="acl-modal-overlay" id="roleModalOverlay">
+  <div class="acl-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="modal-icon" style="background:rgba(167,139,250,.15)">👥</div>
+        <span id="rm-title">新增角色</span>
+      </div>
+      <button class="close-btn" onclick="closeRoleModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>角色名称 *</label>
+          <input class="form-control" id="rm-name" placeholder="如 质检员">
+        </div>
+        <div class="form-group">
+          <label>图标 Emoji</label>
+          <input class="form-control" id="rm-icon" placeholder="如 🔍" maxlength="4">
+        </div>
+        <div class="form-group">
+          <label>背景色</label>
+          <select class="form-control" id="rm-color">
+            <option value="rgba(14,165,233,.15)">蓝色</option>
+            <option value="rgba(34,211,160,.15)">绿色</option>
+            <option value="rgba(167,139,250,.15)">紫色</option>
+            <option value="rgba(248,113,113,.15)">红色</option>
+            <option value="rgba(245,197,24,.15)">黄色</option>
+            <option value="rgba(251,146,60,.15)">橙色</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>角色描述</label>
+          <input class="form-control" id="rm-desc" placeholder="简要描述该角色职责">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeRoleModal()">取 消</button>
+      <button class="btn btn-primary" onclick="submitRoleModal()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- PURCHASE MODAL -->
+<div class="bom-modal-overlay" id="purchaseModalOverlay">
+  <div class="bom-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="modal-icon icon-in" id="pm-icon">🛒</div>
+        <span id="pm-title">新增采购计划</span>
+      </div>
+      <button class="close-btn" onclick="closePurchaseModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>选择物料 *</label>
+          <select class="form-control" id="pm-mat" onchange="onPmMatChange()"><option value="">— 请选择 —</option></select>
+        </div>
+        <div class="form-group">
+          <label>当前库存</label>
+          <input class="form-control" id="pm-cur-stock" readonly style="color:var(--text3)">
+        </div>
+        <div class="form-group">
+          <label>建议采购量 *</label>
+          <input type="number" class="form-control" id="pm-qty" min="1" placeholder="数量">
+        </div>
+        <div class="form-group">
+          <label>优先级</label>
+          <select class="form-control" id="pm-priority">
+            <option value="紧急">🔴 紧急</option>
+            <option value="较高" selected>🟡 较高</option>
+            <option value="普通">🟢 普通</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>计划到货日期</label>
+          <input type="date" class="form-control" id="pm-date">
+        </div>
+        <div class="form-group full">
+          <label>供应商</label>
+          <input class="form-control" id="pm-supplier" placeholder="供应商名称（可选）">
+        </div>
+        <div class="form-group full">
+          <label>备注</label>
+          <textarea class="form-control" id="pm-remark" placeholder="采购说明…" style="min-height:56px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePurchaseModal()">取 消</button>
+      <button class="btn btn-primary" onclick="submitPurchaseModal()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══ DATA ══
+const CATS = {'1':'总成','1.1':'机械结构件','1.2':'密封与辅件','1.3':'智能模块','1.4':'液压辅件','1.5':'紧固件与标准件'};
+const SECS = {'1.1':'1.1 机械结构件','1.2':'1.2 密封与辅件','1.3':'1.3 智能模块（核心）','1.4':'1.4 液压辅件','1.5':'1.5 紧固件与标准件'};
+const LC = {
+  '1':  {bg:'rgba(34,211,160,.12)', c:'#22d3a0',b:'rgba(34,211,160,.3)'},
+  '1.1':{bg:'rgba(14,165,233,.12)', c:'#38bdf8', b:'rgba(14,165,233,.3)'},
+  '1.2':{bg:'rgba(245,197,24,.12)', c:'#f5c518', b:'rgba(245,197,24,.3)'},
+  '1.3':{bg:'rgba(167,139,250,.12)',c:'#a78bfa', b:'rgba(167,139,250,.3)'},
+  '1.4':{bg:'rgba(248,113,113,.12)',c:'#f87171', b:'rgba(248,113,113,.3)'},
+  '1.5':{bg:'rgba(251,146,60,.12)', c:'#fb923c', b:'rgba(251,146,60,.3)'},
+};
+
+const mats = [
+  {level:'1',  code:'10000',name:'智能液压缸总成',   spec:'YG-200-500-S',           qty:'1',  unit:'套',type:'成品',    remark:'装配单位',          cat:'总成',       stock:5  },
+  {level:'1.1',code:'10101',name:'缸筒',             spec:'φ200×500，45#钢',        qty:'1',  unit:'件',type:'自制/外协',remark:'液压缸主体',        cat:'机械结构件', stock:18 },
+  {level:'1.1',code:'10102',name:'活塞杆',           spec:'φ110×L，45#钢调质+镀铬', qty:'1',  unit:'件',type:'自制/外协',remark:'输出力',            cat:'机械结构件', stock:22 },
+  {level:'1.1',code:'10103',name:'活塞',             spec:'铸铁/青铜',               qty:'1',  unit:'件',type:'自制/外协',remark:'分隔油腔',          cat:'机械结构件', stock:15 },
+  {level:'1.1',code:'10104',name:'前端盖',           spec:'45#钢',                  qty:'1',  unit:'件',type:'自制/外协',remark:'导向+密封',          cat:'机械结构件', stock:20 },
+  {level:'1.1',code:'10105',name:'后端盖',           spec:'45#钢',                  qty:'1',  unit:'件',type:'自制/外协',remark:'含传感器接口',       cat:'机械结构件', stock:19 },
+  {level:'1.1',code:'10106',name:'导向套',           spec:'青铜/耐磨复合材料',        qty:'1',  unit:'件',type:'外购',    remark:'活塞杆导向',        cat:'机械结构件', stock:7  },
+  {level:'1.1',code:'10107',name:'连接耳环/关节轴承',spec:'杆端关节轴承',             qty:'1',  unit:'套',type:'外购',    remark:'安装连接',          cat:'机械结构件', stock:30 },
+  {level:'1.2',code:'10201',name:'活塞密封',         spec:'UHS/斯特封',             qty:'1',  unit:'套',type:'外购',    remark:'内泄漏控制',        cat:'密封与辅件', stock:45 },
+  {level:'1.2',code:'10202',name:'活塞杆密封',       spec:'格莱圈/斯特封',           qty:'1',  unit:'套',type:'外购',    remark:'外泄漏控制',        cat:'密封与辅件', stock:38 },
+  {level:'1.2',code:'10203',name:'防尘圈',           spec:'双唇防尘圈',              qty:'1',  unit:'件',type:'外购',    remark:'防止异物进入',      cat:'密封与辅件', stock:50 },
+  {level:'1.2',code:'10204',name:'O型圈',            spec:'多种规格',               qty:'若干',unit:'套',type:'外购',    remark:'静密封',            cat:'密封与辅件', stock:6  },
+  {level:'1.2',code:'10205',name:'导向环/支撑环',    spec:'耐磨复合材料',             qty:'2',  unit:'件',type:'外购',    remark:'活塞/活塞杆导向',   cat:'密封与辅件', stock:28 },
+  {level:'1.2',code:'10206',name:'缓冲装置',         spec:'缓冲套/缓冲柱塞',          qty:'1',  unit:'套',type:'自制/外协',remark:'可选',             cat:'密封与辅件', stock:3  },
+  {level:'1.2',code:'10207',name:'排气装置',         spec:'排气阀',                  qty:'1',  unit:'件',type:'外购',    remark:'可选',              cat:'密封与辅件', stock:12 },
+  {level:'1.3',code:'10301',name:'位移传感器',       spec:'磁致伸缩/内置LVDT',        qty:'1',  unit:'件',type:'外购',    remark:'智能核心1，反馈位置',cat:'智能模块',   stock:8  },
+  {level:'1.3',code:'10302',name:'压力传感器',       spec:'压力变送器',               qty:'1',  unit:'件',type:'外购',    remark:'智能核心2，监测油压',cat:'智能模块',   stock:10 },
+  {level:'1.3',code:'10303',name:'载荷传感器',       spec:'测力传感器',               qty:'1',  unit:'件',type:'外购',    remark:'智能核心3，监测负载',cat:'智能模块',   stock:6  },
+  {level:'1.3',code:'10304',name:'伺服阀/比例阀',    spec:'电液伺服阀',               qty:'1',  unit:'件',type:'外购',    remark:'智能核心4，精确控制',cat:'智能模块',   stock:4  },
+  {level:'1.3',code:'10305',name:'阀块/集成阀块',    spec:'集成安装伺服阀',           qty:'1',  unit:'件',type:'自制/外协',remark:'安装阀和传感器',    cat:'智能模块',   stock:9  },
+  {level:'1.3',code:'10306',name:'传感器电缆/接插件',spec:'专用屏蔽线',               qty:'1',  unit:'套',type:'外购',    remark:'信号传输',          cat:'智能模块',   stock:25 },
+  {level:'1.4',code:'10401',name:'液压接头',         spec:'多种规格',               qty:'若干',unit:'套',type:'外购',    remark:'连接油管',          cat:'液压辅件',   stock:60 },
+  {level:'1.4',code:'10402',name:'液压软管/钢管',    spec:'高压软管/无缝钢管',        qty:'1',  unit:'套',type:'外购',    remark:'连接液压源',        cat:'液压辅件',   stock:14 },
+  {level:'1.4',code:'10403',name:'泄油口组件',       spec:'泄油接头',                qty:'1',  unit:'套',type:'外购',    remark:'用于泄漏油回收',    cat:'液压辅件',   stock:18 },
+  {level:'1.5',code:'10501',name:'拉杆/螺栓',        spec:'高强度拉杆',              qty:'4',  unit:'根',type:'外购',    remark:'连接前后端盖',      cat:'紧固件',     stock:120},
+  {level:'1.5',code:'10502',name:'拉杆螺母',         spec:'配套拉杆',               qty:'8',  unit:'个',type:'外购',    remark:'锁紧',              cat:'紧固件',     stock:200},
+  {level:'1.5',code:'10503',name:'止动螺钉',         spec:'多种规格',               qty:'若干',unit:'个',type:'外购',    remark:'固定零件位置',      cat:'紧固件',     stock:2  },
+  {level:'1.5',code:'10504',name:'垫圈/弹垫',        spec:'多种规格',               qty:'若干',unit:'套',type:'外购',    remark:'防松',              cat:'紧固件',     stock:80 },
+];
+
+let logs = [];
+let filtered = [...mats];
+let activeCat = '全部', activeType = null, showLow = false;
+let sortKey = null, sortAsc = true;
+let page = 1; const PAGE = 15;
+let currentCode = null;
+let modalDir = 'in';
+let logFilter = '全部';
+let docSeq = 1;
+
+// ══ STATS ══
+function updateStats() {
+  const today = new Date().toDateString();
+  const tl = logs.filter(l => new Date(l.time).toDateString() === today);
+  document.getElementById('st-total').textContent = mats.length;
+  document.getElementById('st-ok').textContent    = mats.filter(m => m.stock >= 10).length;
+  document.getElementById('st-low').textContent   = mats.filter(m => m.stock < 10).length;
+  document.getElementById('st-in').textContent    = tl.filter(l => l.dir==='入库').length;
+  document.getElementById('st-out').textContent   = tl.filter(l => l.dir==='出库').length;
+  document.getElementById('st-logs').textContent  = logs.length;
+  document.getElementById('logCount').textContent = logs.length;
+}
+
+// ══ FILTER ══
+function setCategory(cat) {
+  showLow=false; activeType=null;
+  activeCat = (activeCat===cat && cat!=='全部') ? '全部' : cat;
+  syncBtns(); page=1; applyFilters();
+}
+function setType(t) {
+  showLow=false;
+  activeType = (activeType===t) ? null : t;
+  syncBtns(); page=1; applyFilters();
+}
+function filterLow() {
+  showLow=!showLow; activeCat='全部'; activeType=null;
+  syncBtns(); page=1; applyFilters();
+}
+function syncBtns() {
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    const t = b.textContent.trim();
+    let on = false;
+    if (t==='全部' && activeCat==='全部' && !activeType && !showLow) on=true;
+    if (t===activeCat && t!=='全部') on=true;
+    if (t===activeType) on=true;
+    if (t==='⚠ 库存不足' && showLow) on=true;
+    b.classList.toggle('active', on);
+    b.classList.toggle('all', t==='全部');
+    if(t==='⚠ 库存不足') b.classList.toggle('warn-active', showLow);
+  });
+}
+function sortBy(key) {
+  if(sortKey===key) sortAsc=!sortAsc; else {sortKey=key;sortAsc=true;}
+  document.querySelectorAll('thead th').forEach(th=>th.classList.remove('sorted'));
+  const ki={level:0,code:1,name:2,stock:4,type:6};
+  if(ki[key]!==undefined) document.querySelectorAll('thead th')[ki[key]]?.classList.add('sorted');
+  applyFilters();
+}
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let data = mats.filter(d => {
+    if(showLow) return d.stock<10;
+    const mc = activeCat==='全部' || d.level===activeCat || d.level.startsWith(activeCat+'.');
+    const mt = !activeType || d.type===activeType;
+    const mq = !q || [d.name,d.code,d.spec,d.remark,d.cat].join(' ').toLowerCase().includes(q);
+    return mc && mt && mq;
+  });
+  if(sortKey) data.sort((a,b)=>{
+    const va = sortKey==='stock'?a.stock:(a[sortKey]||'');
+    const vb = sortKey==='stock'?b.stock:(b[sortKey]||'');
+    const n = parseFloat(va)-parseFloat(vb);
+    const r = isNaN(n)?String(va).localeCompare(String(vb),'zh'):n;
+    return sortAsc?r:-r;
+  });
+  filtered=data;
+  document.getElementById('resultCount').textContent=data.length+' 条';
+  renderTable(); updateStats();
+}
+
+// ══ TABLE ══
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const total = filtered.length;
+  const start = (page-1)*PAGE;
+  const slice = filtered.slice(start, start+PAGE);
+  const end = Math.min(start+PAGE, total);
+  document.getElementById('bottomInfo').textContent = total===0 ? '无匹配物料' : `显示 ${start+1}–${end} 条，共 ${total} 条`;
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="icon">📭</div><p>未找到匹配物料</p></div></td></tr>`;
+    renderPg(0); return;
+  }
+  let html=''; let lastLv=null;
+  slice.forEach((d,i)=>{
+    if(!sortKey && d.level!=='1' && d.level!==lastLv && SECS[d.level])
+      html+=`<tr class="section-row"><td colspan="9">${SECS[d.level]}</td></tr>`;
+    lastLv=d.level;
+    const lc = LC[d.level]||LC['1.1'];
+    const tc = d.type==='外购'?'type-buy':d.type==='自制/外协'?'type-self':'type-prod';
+    const sc = d.stock===0?'sk-zero':d.stock<10?'sk-low':'sk-ok';
+    const warn = d.stock<10?'<span title="库存不足" style="font-size:11px"> ⚠</span>':'';
+    html+=`<tr onclick="showDetail('${d.code}')" data-code="${d.code}">
+      <td><span class="level-badge" style="background:${lc.bg};color:${lc.c};border:1px solid ${lc.b}">${d.level}</span></td>
+      <td class="code-cell">${d.code}</td>
+      <td class="name-cell">${d.name}</td>
+      <td class="spec-cell" title="${d.spec}">${d.spec}</td>
+      <td class="stock-cell ${sc}">${d.stock}${warn}</td>
+      <td class="unit-cell">${d.unit}</td>
+      <td><span class="type-badge ${tc}">${d.type}</span></td>
+      <td class="spec-cell" title="${d.remark}">${d.remark}</td>
+      <td><div class="action-cell">
+        <button class="act-btn act-in"  onclick="event.stopPropagation();openModal('in','${d.code}')">入库</button>
+        <button class="act-btn act-out" onclick="event.stopPropagation();openModal('out','${d.code}')">出库</button>
+      </div></td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  renderPg(total);
+}
+function renderPg(total) {
+  const pages=Math.ceil(total/PAGE);
+  const pg=document.getElementById('pagination');
+  if(pages<=1){pg.innerHTML='';return;}
+  let h='';
+  for(let i=1;i<=pages;i++) h+=`<button class="page-btn${i===page?' cur':''}" onclick="goPage(${i})">${i}</button>`;
+  pg.innerHTML=h;
+}
+function goPage(p){page=p;renderTable();}
+
+// ══ DETAIL ══
+function showDetail(code) {
+  const d = mats.find(m=>m.code===code); if(!d)return;
+  currentCode=code;
+  document.querySelectorAll('tbody tr').forEach(r=>r.classList.remove('selected'));
+  document.querySelector(`tbody tr[data-code="${code}"]`)?.classList.add('selected');
+  document.getElementById('dn-name').textContent=d.name;
+  document.getElementById('dn-code').textContent=`# ${d.code}`;
+  document.getElementById('dn-code2').textContent=d.code;
+  document.getElementById('dn-level').textContent=d.level;
+  document.getElementById('dn-cat').textContent=CATS[d.level]||d.cat;
+  const tc=d.type==='外购'?'type-buy':d.type==='自制/外协'?'type-self':'type-prod';
+  document.getElementById('dn-type').innerHTML=`<span class="type-badge ${tc}">${d.type}</span>`;
+  document.getElementById('dn-spec').textContent=d.spec||'—';
+  document.getElementById('dn-qty').textContent=d.qty+' '+d.unit;
+  document.getElementById('dn-unit').textContent=d.unit;
+  document.getElementById('dn-remark').textContent=d.remark||'暂无备注';
+  const sv=document.getElementById('dn-stock-val');
+  sv.textContent=d.stock+' '+d.unit;
+  sv.style.color=d.stock<10?'var(--red)':d.stock===0?'var(--text3)':'var(--green)';
+  document.getElementById('dn-stock-status').textContent=d.stock===0?'❌ 零库存，请立即补货':d.stock<10?'⚠ 库存不足，建议补货':'✓ 库存充足';
+  // recent
+  const rec=logs.filter(l=>l.code===code).slice(0,5);
+  const rEl=document.getElementById('dn-recent');
+  rEl.innerHTML=rec.length?rec.map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(220,227,236,.5)">
+    <span style="font-size:12px;color:${l.dir==='入库'?'var(--green)':'var(--red)'}">${l.dir==='入库'?'▲':'▼'} ${l.dir} <b>${l.qty}</b> ${l.unit}</span>
+    <span style="font-size:11px;color:var(--text3)">${fmtDT(l.time)}</span>
+  </div>`).join(''):'<span style="color:var(--text3);font-size:12px">暂无操作记录</span>';
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('sideOverlay').classList.add('show');
+  document.getElementById('logPanel').classList.remove('open');
+}
+function closeDetail(){
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+  document.querySelectorAll('tbody tr').forEach(r=>r.classList.remove('selected'));
+  currentCode=null;
+}
+
+// ══ MODAL ══
+function openModal(dir, code) {
+  modalDir=dir;
+  const sel=document.getElementById('m-mat');
+  sel.innerHTML='<option value="">— 请选择物料 —</option>'+
+    mats.map(m=>`<option value="${m.code}">${m.code} · ${m.name}</option>`).join('');
+  if(code) sel.value=code;
+  document.getElementById('m-qty').value='';
+  document.getElementById('m-rem').value='';
+  document.getElementById('m-op').value='admin';
+  document.getElementById('m-docno').value=mkDocNo(dir);
+  document.getElementById('previewBox').style.display='none';
+  const isIn=dir==='in';
+  document.getElementById('m-title').textContent=isIn?'入库登记':'出库登记';
+  document.getElementById('m-icon').textContent=isIn?'📥':'📤';
+  document.getElementById('m-icon').className='modal-icon '+(isIn?'icon-in':'icon-out');
+  document.getElementById('m-qty-lbl').textContent=isIn?'入库数量 *':'出库数量 *';
+  const sb=document.getElementById('m-submit');
+  sb.textContent=isIn?'确认入库':'确认出库';
+  sb.style.background=isIn?'var(--green)':'var(--red)';
+  sb.style.borderColor=isIn?'var(--green)':'var(--red)';
+  onMatChange();
+  document.getElementById('modalOverlay').classList.add('show');
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+}
+function mkDocNo(dir){
+  const n=new Date();
+  const p=dir==='in'?'RK':'CK';
+  const d=n.getFullYear().toString().slice(2)+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');
+  return `${p}${d}-${String(docSeq++).padStart(4,'0')}`;
+}
+function onMatChange(){
+  const code=document.getElementById('m-mat').value;
+  const d=mats.find(m=>m.code===code);
+  if(!d){
+    document.getElementById('mt-name').textContent='请选择物料';
+    document.getElementById('mt-meta').textContent='';
+    document.getElementById('mt-stock').style.display='none';
+    document.getElementById('previewBox').style.display='none'; return;
+  }
+  document.getElementById('mt-name').textContent=d.name;
+  document.getElementById('mt-meta').textContent=`${d.code} · ${d.spec}`;
+  document.getElementById('mt-cur').textContent=d.stock;
+  document.getElementById('mt-cur').style.color=d.stock<10?'var(--red)':'var(--green)';
+  document.getElementById('mt-unit').textContent=d.unit;
+  document.getElementById('mt-stock').style.display='flex';
+  updatePreview();
+}
+function updatePreview(){
+  const code=document.getElementById('m-mat').value;
+  const qty=parseInt(document.getElementById('m-qty').value);
+  const d=mats.find(m=>m.code===code);
+  if(!d||isNaN(qty)||qty<=0){document.getElementById('previewBox').style.display='none';return;}
+  const after=modalDir==='in'?d.stock+qty:d.stock-qty;
+  document.getElementById('previewBox').style.display='flex';
+  document.getElementById('pb-before').textContent=d.stock+' '+d.unit;
+  const pa=document.getElementById('pb-after');
+  pa.textContent=after+' '+d.unit;
+  pa.style.color=after<0?'var(--red)':after<10?'var(--yellow)':'var(--green)';
+}
+function submitModal(){
+  const code=document.getElementById('m-mat').value;
+  const qty=parseInt(document.getElementById('m-qty').value);
+  const op=document.getElementById('m-op').value.trim()||'admin';
+  const ware=document.getElementById('m-ware').value;
+  const docno=document.getElementById('m-docno').value;
+  const rem=document.getElementById('m-rem').value.trim();
+  if(!code){toast('请选择物料','t-err');return;}
+  if(isNaN(qty)||qty<=0){toast('请输入有效数量','t-err');return;}
+  const d=mats.find(m=>m.code===code); if(!d)return;
+  if(modalDir==='out'&&qty>d.stock){toast(`出库数量(${qty})超过库存(${d.stock})，已拒绝`,'t-err');return;}
+  d.stock+=modalDir==='in'?qty:-qty;
+  logs.unshift({id:Date.now(),dir:modalDir==='in'?'入库':'出库',code,name:d.name,qty,unit:d.unit,operator:op,warehouse:ware,docno,remark:rem,time:new Date()});
+  closeModal();
+  applyFilters();
+  toast(`${modalDir==='in'?'入库':'出库'}成功：${d.name} × ${qty} ${d.unit}`,'t-ok');
+  renderLog();
+  if(currentCode===code) showDetail(code);
+  // refresh other pages if visible
+  if(document.getElementById('page-stock').classList.contains('active')) renderStockPage();
+  if(document.getElementById('page-purchase').classList.contains('active')) renderPurchasePage();
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+
+// ══ LOG ══
+function openLog(){
+  document.getElementById('logPanel').classList.add('open');
+  document.getElementById('sideOverlay').classList.add('show');
+  document.getElementById('detailPanel').classList.remove('open');
+  renderLog();
+}
+function closeLog(){
+  document.getElementById('logPanel').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+}
+function setLogFilter(f){
+  logFilter=f;
+  document.querySelectorAll('.log-filter .filter-btn').forEach(b=>{
+    const t=b.textContent.trim();
+    const on=(f==='全部'&&t==='全部')||(t.includes(f)&&f!=='全部');
+    b.classList.toggle('active',on);
+    b.classList.toggle('all',t==='全部');
+  });
+  renderLog();
+}
+function renderLog(){
+  const fl=logFilter==='全部'?logs:logs.filter(l=>l.dir===logFilter);
+  document.getElementById('logCount').textContent=logs.length;
+  const body=document.getElementById('logBody');
+  if(!fl.length){body.innerHTML='<div class="log-empty">暂无操作记录</div>';return;}
+  body.innerHTML=fl.map(l=>{
+    const isIn=l.dir==='入库';
+    return `<div class="log-item">
+      <div class="li-icon ${isIn?'li-in':'li-out'}">${isIn?'📥':'📤'}</div>
+      <div>
+        <div class="li-name">${l.name}</div>
+        <div class="li-code">${l.code} · ${l.docno}</div>
+        <div class="li-meta">${l.operator} · ${l.warehouse}</div>
+        ${l.remark?`<div class="li-rem">备注：${l.remark}</div>`:''}
+      </div>
+      <div class="log-right">
+        <div class="lq ${isIn?'lq-in':'lq-out'}">${isIn?'+':'-'}${l.qty} ${l.unit}</div>
+        <div class="lt">${fmtDT(l.time)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function closeSides(){closeDetail();closeLog();}
+
+// ══ UTILS ══
+function fmtDT(t){
+  const d=new Date(t);
+  return d.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' '+d.toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'});
+}
+function toast(msg,cls=''){
+  const c=document.getElementById('toastWrap');
+  const el=document.createElement('div');
+  el.className='toast '+cls; el.textContent=msg;
+  c.appendChild(el);
+  setTimeout(()=>el.remove(),2700);
+}
+
+// clock
+setInterval(()=>{ document.getElementById('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false}); },1000);
+document.getElementById('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+
+// ══ PAGE SWITCHING ══
+const navLabels = ['物料查询','BOM管理','库存台账','采购计划','权限管理'];
+const pageIds   = ['query','bom','stock','purchase','acl'];
+function switchPage(pid) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+pid);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n,i)=>{
+    n.classList.toggle('active', pageIds[i]===pid);
+  });
+  if(pid==='bom')      { renderBomTree(); }
+  if(pid==='stock')    { renderStockPage(); }
+  if(pid==='purchase') { renderPurchasePage(); }
+  if(pid==='acl')      { renderAclPage(); }
+}
+
+// ══ BOM DATA STRUCTURE ══
+// bomNodes: flat array. parentCode null = root
+let bomNodes = [
+  {code:'10000',parentCode:null, name:'智能液压缸总成',    spec:'YG-200-500-S',           qty:'1',  unit:'套',type:'成品',    remark:'装配单位'},
+  {code:'10101',parentCode:'10000',name:'缸筒',            spec:'φ200×500，45#钢',        qty:'1',  unit:'件',type:'自制/外协',remark:'液压缸主体'},
+  {code:'10102',parentCode:'10000',name:'活塞杆',          spec:'φ110×L，45#钢调质+镀铬', qty:'1',  unit:'件',type:'自制/外协',remark:'输出力'},
+  {code:'10103',parentCode:'10000',name:'活塞',            spec:'铸铁/青铜',               qty:'1',  unit:'件',type:'自制/外协',remark:'分隔油腔'},
+  {code:'10104',parentCode:'10000',name:'前端盖',          spec:'45#钢',                  qty:'1',  unit:'件',type:'自制/外协',remark:'导向+密封'},
+  {code:'10105',parentCode:'10000',name:'后端盖',          spec:'45#钢',                  qty:'1',  unit:'件',type:'自制/外协',remark:'含传感器接口'},
+  {code:'10106',parentCode:'10000',name:'导向套',          spec:'青铜/耐磨复合材料',        qty:'1',  unit:'件',type:'外购',    remark:'活塞杆导向'},
+  {code:'10107',parentCode:'10000',name:'连接耳环/关节轴承',spec:'杆端关节轴承',             qty:'1',  unit:'套',type:'外购',    remark:'安装连接'},
+  {code:'GRP-SEAL',parentCode:'10000',name:'密封与辅件组',  spec:'—',                     qty:'1',  unit:'组',type:'外购',    remark:'密封件分组'},
+  {code:'10201',parentCode:'GRP-SEAL',name:'活塞密封',     spec:'UHS/斯特封',             qty:'1',  unit:'套',type:'外购',    remark:'内泄漏控制'},
+  {code:'10202',parentCode:'GRP-SEAL',name:'活塞杆密封',   spec:'格莱圈/斯特封',           qty:'1',  unit:'套',type:'外购',    remark:'外泄漏控制'},
+  {code:'10203',parentCode:'GRP-SEAL',name:'防尘圈',       spec:'双唇防尘圈',              qty:'1',  unit:'件',type:'外购',    remark:'防止异物进入'},
+  {code:'10204',parentCode:'GRP-SEAL',name:'O型圈',        spec:'多种规格',               qty:'若干',unit:'套',type:'外购',    remark:'静密封'},
+  {code:'10205',parentCode:'GRP-SEAL',name:'导向环/支撑环', spec:'耐磨复合材料',            qty:'2',  unit:'件',type:'外购',    remark:'活塞/活塞杆导向'},
+  {code:'10206',parentCode:'GRP-SEAL',name:'缓冲装置',     spec:'缓冲套/缓冲柱塞',         qty:'1',  unit:'套',type:'自制/外协',remark:'可选'},
+  {code:'10207',parentCode:'GRP-SEAL',name:'排气装置',     spec:'排气阀',                 qty:'1',  unit:'件',type:'外购',    remark:'可选'},
+  {code:'GRP-SMART',parentCode:'10000',name:'智能模块组',  spec:'—',                     qty:'1',  unit:'组',type:'外购',    remark:'核心智能件'},
+  {code:'10301',parentCode:'GRP-SMART',name:'位移传感器',  spec:'磁致伸缩/内置LVDT',       qty:'1',  unit:'件',type:'外购',    remark:'智能核心1'},
+  {code:'10302',parentCode:'GRP-SMART',name:'压力传感器',  spec:'压力变送器',              qty:'1',  unit:'件',type:'外购',    remark:'智能核心2'},
+  {code:'10303',parentCode:'GRP-SMART',name:'载荷传感器',  spec:'测力传感器',              qty:'1',  unit:'件',type:'外购',    remark:'智能核心3'},
+  {code:'10304',parentCode:'GRP-SMART',name:'伺服阀/比例阀',spec:'电液伺服阀',              qty:'1',  unit:'件',type:'外购',    remark:'智能核心4'},
+  {code:'10305',parentCode:'GRP-SMART',name:'阀块/集成阀块',spec:'集成安装伺服阀',          qty:'1',  unit:'件',type:'自制/外协',remark:'安装阀和传感器'},
+  {code:'10306',parentCode:'GRP-SMART',name:'传感器电缆/接插件',spec:'专用屏蔽线',          qty:'1',  unit:'套',type:'外购',    remark:'信号传输'},
+  {code:'GRP-HYD',parentCode:'10000',name:'液压辅件组',    spec:'—',                     qty:'1',  unit:'组',type:'外购',    remark:'液压连接件'},
+  {code:'10401',parentCode:'GRP-HYD',name:'液压接头',      spec:'多种规格',               qty:'若干',unit:'套',type:'外购',    remark:'连接油管'},
+  {code:'10402',parentCode:'GRP-HYD',name:'液压软管/钢管',  spec:'高压软管/无缝钢管',       qty:'1',  unit:'套',type:'外购',    remark:'连接液压源'},
+  {code:'10403',parentCode:'GRP-HYD',name:'泄油口组件',    spec:'泄油接头',               qty:'1',  unit:'套',type:'外购',    remark:'用于泄漏油回收'},
+  {code:'GRP-FIX',parentCode:'10000',name:'紧固件组',      spec:'—',                     qty:'1',  unit:'组',type:'外购',    remark:'标准紧固件'},
+  {code:'10501',parentCode:'GRP-FIX',name:'拉杆/螺栓',     spec:'高强度拉杆',             qty:'4',  unit:'根',type:'外购',    remark:'连接前后端盖'},
+  {code:'10502',parentCode:'GRP-FIX',name:'拉杆螺母',      spec:'配套拉杆',              qty:'8',  unit:'个',type:'外购',    remark:'锁紧'},
+  {code:'10503',parentCode:'GRP-FIX',name:'止动螺钉',      spec:'多种规格',              qty:'若干',unit:'个',type:'外购',    remark:'固定零件位置'},
+  {code:'10504',parentCode:'GRP-FIX',name:'垫圈/弹垫',     spec:'多种规格',              qty:'若干',unit:'套',type:'外购',    remark:'防松'},
+];
+
+const BOM_ICONS = { '成品':'🏭', '自制/外协':'🔧', '外购':'📦' };
+const TYPE_COLORS = {
+  '外购':     {bg:'rgba(14,165,233,.15)',c:'#38bdf8',b:'rgba(14,165,233,.3)'},
+  '自制/外协':{bg:'rgba(167,139,250,.15)',c:'#a78bfa',b:'rgba(167,139,250,.3)'},
+  '成品':     {bg:'rgba(34,211,160,.15)',c:'#22d3a0',b:'rgba(34,211,160,.3)'},
+};
+
+let selectedBomCode = null;
+let bomExpanded = {};   // code -> bool
+let bomModalMode = 'add';  // 'add' | 'edit'
+let bomModalParent = null;
+
+function getChildren(parentCode) {
+  return bomNodes.filter(n => n.parentCode === parentCode);
+}
+function getNode(code) { return bomNodes.find(n=>n.code===code); }
+function getDepth(code) {
+  let d=0, cur=getNode(code);
+  while(cur && cur.parentCode){d++; cur=getNode(cur.parentCode);}
+  return d;
+}
+function getPath(code) {
+  const path=[]; let cur=getNode(code);
+  while(cur){path.unshift(cur); cur=cur.parentCode?getNode(cur.parentCode):null;}
+  return path;
+}
+function getStockForCode(code) {
+  const m = mats.find(m=>m.code===code);
+  return m ? m.stock : null;
+}
+function countDescendants(code) {
+  const children=getChildren(code);
+  return children.reduce((s,c)=>s+1+countDescendants(c.code),0);
+}
+
+// ── RENDER TREE ──
+function renderBomTree() {
+  const q = (document.getElementById('bomSearch')?.value||'').toLowerCase();
+  const roots = bomNodes.filter(n=>!n.parentCode);
+  const wrap = document.getElementById('bomTree');
+  wrap.innerHTML = roots.map(r=>renderTreeNode(r.code, q)).join('');
+  document.getElementById('bom-tree-count').textContent = bomNodes.length + ' 节点';
+  // update stats
+  const maxD = bomNodes.reduce((m,n)=>Math.max(m,getDepth(n.code)),0);
+  document.getElementById('bs-total').textContent = bomNodes.length;
+  document.getElementById('bs-buy').textContent   = bomNodes.filter(n=>n.type==='外购').length;
+  document.getElementById('bs-self').textContent  = bomNodes.filter(n=>n.type==='自制/外协').length;
+  document.getElementById('bs-depth').textContent = maxD+1;
+  document.getElementById('bs-low').textContent   = bomNodes.filter(n=>{ const s=getStockForCode(n.code); return s!==null&&s<10; }).length;
+}
+function nodeMatchesSearch(code, q) {
+  if(!q) return true;
+  const n=getNode(code);
+  if(!n) return false;
+  if([n.name,n.code,n.spec||'',n.remark||''].join(' ').toLowerCase().includes(q)) return true;
+  return getChildren(code).some(c=>nodeMatchesSearch(c.code,q));
+}
+function renderTreeNode(code, q='') {
+  const node = getNode(code); if(!node) return '';
+  if(q && !nodeMatchesSearch(code,q)) return '';
+  const children = getChildren(code);
+  const visibleChildren = q ? children.filter(c=>nodeMatchesSearch(c.code,q)) : children;
+  const hasChildren = children.length > 0;
+  const isOpen = q ? true : bomExpanded[code] !== false;
+  const isSel = selectedBomCode === code;
+  const tc = TYPE_COLORS[node.type] || TYPE_COLORS['外购'];
+  const icon = BOM_ICONS[node.type] || '📦';
+  const depth = getDepth(code);
+  const indent = depth * 20;
+  const nameHtml = q && node.name.toLowerCase().includes(q)
+    ? node.name.replace(new RegExp(q,'gi'),m=>`<mark style="background:rgba(245,197,24,.3);color:var(--yellow);border-radius:2px">${m}</mark>`)
+    : node.name;
+
+  return `<div class="tree-node">
+    <div class="tree-row${isSel?' selected':''}" style="padding-left:${8+indent}px" onclick="selectBomNode('${code}')">
+      <span class="tree-toggle${hasChildren?(isOpen?' open':''):' leaf'}" onclick="event.stopPropagation();toggleBomNode('${code}')" >▶</span>
+      <span class="tree-icon">${icon}</span>
+      <span class="tree-label">
+        <div class="tree-name">${nameHtml}</div>
+        <div class="tree-code">${node.code}</div>
+      </span>
+      <span class="tree-badge" style="background:${tc.bg};color:${tc.c};border:1px solid ${tc.b}">${node.type}</span>
+      <div class="tree-row-actions">
+        <button class="tree-act" title="添加子节点" onclick="event.stopPropagation();openBomModal('add','${code}')">＋</button>
+        <button class="tree-act" title="编辑" onclick="event.stopPropagation();openBomModal('edit','${code}')">✏</button>
+        <button class="tree-act del" title="删除" onclick="event.stopPropagation();deleteBomNode('${code}')">🗑</button>
+      </div>
+    </div>
+    ${visibleChildren.length?`<div class="tree-children${isOpen?' open':''}" id="tc-${code}">${visibleChildren.map(c=>renderTreeNode(c.code,q)).join('')}</div>`:''}
+  </div>`;
+}
+function toggleBomNode(code) {
+  bomExpanded[code] = bomExpanded[code] === false ? true : false;
+  renderBomTree();
+}
+function expandAll()   { bomNodes.forEach(n=>{ bomExpanded[n.code]=true;  }); renderBomTree(); }
+function collapseAll() { bomNodes.forEach(n=>{ bomExpanded[n.code]=false; }); renderBomTree(); }
+
+// ── SELECT NODE ──
+function selectBomNode(code) {
+  selectedBomCode = code;
+  renderBomTree();
+  renderBomDetail(code);
+}
+function renderBomDetail(code) {
+  const node = getNode(code); if(!node) return;
+  document.getElementById('bom-placeholder').style.display='none';
+  document.getElementById('bom-node-detail').style.display='block';
+
+  // breadcrumb
+  const path = getPath(code);
+  const bc = document.getElementById('bom-breadcrumb');
+  bc.innerHTML = path.map((n,i)=>{
+    if(i===path.length-1) return `<span class="bom-path-cur">${n.name}</span>`;
+    return `<span class="bom-path-seg" onclick="selectBomNode('${n.code}')">${n.name}</span><span class="bom-path-sep">›</span>`;
+  }).join('');
+
+  // hero
+  document.getElementById('bh-name').textContent=node.name;
+  document.getElementById('bh-code').textContent=`编码：${node.code}`;
+  document.getElementById('bh-level').textContent=getDepth(code)===0?'顶层':'第 '+(getDepth(code)+1)+' 层';
+  document.getElementById('bh-qty').textContent=node.qty+' '+node.unit;
+  const tc=TYPE_COLORS[node.type]||TYPE_COLORS['外购'];
+  document.getElementById('bh-type').innerHTML=`<span style="background:${tc.bg};color:${tc.c};border:1px solid ${tc.b};padding:2px 8px;border-radius:4px;font-size:11px">${node.type}</span>`;
+  const stock=getStockForCode(code);
+  const stEl=document.getElementById('bh-stock');
+  if(stock===null){ stEl.textContent='—'; stEl.style.color='var(--text3)'; }
+  else { stEl.textContent=stock; stEl.style.color=stock<10?'var(--red)':stock===0?'var(--text3)':'var(--green)'; }
+  document.getElementById('bh-spec').textContent=node.spec||'—';
+  document.getElementById('bh-remark').textContent=node.remark||'—';
+
+  // children table
+  const children=getChildren(code);
+  document.getElementById('bh-child-count').textContent=children.length+' 项';
+  const wrap=document.getElementById('bh-children-wrap');
+  if(!children.length){ wrap.innerHTML='<div class="bom-empty">该节点暂无子件，点击"添加子件"创建</div>'; }
+  else {
+    wrap.innerHTML=`<table class="bom-table">
+      <thead><tr><th>编码</th><th>名称</th><th>规格</th><th>数量</th><th>类型</th><th>库存</th><th>子件数</th><th>操作</th></tr></thead>
+      <tbody>${children.map(c=>{
+        const tc2=TYPE_COLORS[c.type]||TYPE_COLORS['外购'];
+        const st=getStockForCode(c.code);
+        const stStr=st===null?'—':`<span style="color:${st<10?'var(--red)':st===0?'var(--text3)':'var(--green)'};font-family:var(--mono);font-weight:700">${st}</span>`;
+        const sub=countDescendants(c.code);
+        return `<tr>
+          <td class="code-cell" style="cursor:pointer;color:var(--accent2)" onclick="selectBomNode('${c.code}')">${c.code}</td>
+          <td style="font-weight:500;cursor:pointer" onclick="selectBomNode('${c.code}')">${c.name}</td>
+          <td class="spec-cell">${c.spec||'—'}</td>
+          <td style="font-family:var(--mono);font-size:12px">${c.qty} ${c.unit}</td>
+          <td><span style="background:${tc2.bg};color:${tc2.c};border:1px solid ${tc2.b};padding:2px 7px;border-radius:4px;font-size:11px">${c.type}</span></td>
+          <td>${stStr}</td>
+          <td style="font-family:var(--mono);font-size:12px;color:var(--text3)">${sub?sub:'—'}</td>
+          <td><div style="display:flex;gap:5px">
+            <button class="act-btn act-in"  onclick="openBomModal('add','${c.code}')">＋子</button>
+            <button class="act-btn" style="background:var(--panel2);color:var(--text2);border-color:var(--border)" onclick="openBomModal('edit','${c.code}')">✏</button>
+            <button class="act-btn act-out" onclick="deleteBomNode('${c.code}')">删</button>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  // summary (root only)
+  const sumSec=document.getElementById('bom-summary-section');
+  if(getDepth(code)===0) {
+    sumSec.style.display='block';
+    renderBomSummary();
+  } else { sumSec.style.display='none'; }
+}
+
+function renderBomSummary() {
+  const cats=[
+    {label:'机械结构件',codes:['10101','10102','10103','10104','10105','10106','10107'],color:'var(--accent2)'},
+    {label:'密封与辅件', codes:['10201','10202','10203','10204','10205','10206','10207'],color:'var(--yellow)'},
+    {label:'智能模块',   codes:['10301','10302','10303','10304','10305','10306'],        color:'var(--purple)'},
+    {label:'液压辅件',   codes:['10401','10402','10403'],                               color:'var(--red)'},
+    {label:'紧固件',     codes:['10501','10502','10503','10504'],                       color:'var(--orange)'},
+  ];
+  const total=cats.reduce((s,c)=>s+c.codes.length,0);
+  document.getElementById('bomSummaryGrid').innerHTML=cats.map(c=>`
+    <div class="bom-sum-item">
+      <div class="bom-sum-num" style="color:${c.color}">${c.codes.length}</div>
+      <div class="bom-sum-lbl">${c.label}</div>
+      <div class="bom-sum-pct" style="color:${c.color}">${Math.round(c.codes.length/total*100)}%</div>
+    </div>`).join('');
+}
+
+// ── BOM MODAL ──
+function openBomModal(mode, parentOrCode) {
+  bomModalMode=mode;
+  if(mode==='add') {
+    bomModalParent=parentOrCode;
+    document.getElementById('bm-title').textContent='新增 BOM 节点';
+    document.getElementById('bm-submit').textContent='确认添加';
+    document.getElementById('bm-icon').textContent='🌿';
+    document.getElementById('bm-code').value='';
+    document.getElementById('bm-name').value='';
+    document.getElementById('bm-spec').value='';
+    document.getElementById('bm-qty').value='1';
+    document.getElementById('bm-unit').value='件';
+    document.getElementById('bm-type').value='外购';
+    document.getElementById('bm-stock').value='0';
+    document.getElementById('bm-remark').value='';
+    const pi=document.getElementById('bm-parent-info');
+    if(parentOrCode){
+      const pn=getNode(parentOrCode);
+      pi.style.display='block';
+      document.getElementById('bm-parent-label').textContent=pn?`${pn.code} · ${pn.name}`:'—';
+    } else { pi.style.display='none'; }
+  } else {
+    // edit mode
+    bomModalParent=null;
+    const node=getNode(parentOrCode); if(!node)return;
+    document.getElementById('bm-title').textContent='编辑 BOM 节点';
+    document.getElementById('bm-submit').textContent='保存修改';
+    document.getElementById('bm-icon').textContent='✏️';
+    document.getElementById('bm-code').value=node.code;
+    document.getElementById('bm-code').disabled=true;
+    document.getElementById('bm-name').value=node.name;
+    document.getElementById('bm-spec').value=node.spec||'';
+    document.getElementById('bm-qty').value=node.qty||'1';
+    document.getElementById('bm-unit').value=node.unit||'件';
+    document.getElementById('bm-type').value=node.type||'外购';
+    const m=mats.find(m2=>m2.code===node.code);
+    document.getElementById('bm-stock').value=m?m.stock:0;
+    document.getElementById('bm-remark').value=node.remark||'';
+    document.getElementById('bm-parent-info').style.display='none';
+  }
+  document.getElementById('bomModalOverlay').classList.add('show');
+}
+function closeBomModal(){
+  document.getElementById('bomModalOverlay').classList.remove('show');
+  document.getElementById('bm-code').disabled=false;
+}
+function submitBomModal(){
+  const code=document.getElementById('bm-code').value.trim();
+  const name=document.getElementById('bm-name').value.trim();
+  const spec=document.getElementById('bm-spec').value.trim();
+  const qty=document.getElementById('bm-qty').value.trim()||'1';
+  const unit=document.getElementById('bm-unit').value;
+  const type=document.getElementById('bm-type').value;
+  const stock=parseInt(document.getElementById('bm-stock').value)||0;
+  const remark=document.getElementById('bm-remark').value.trim();
+  if(!code){toast('请填写物料编码','t-err');return;}
+  if(!name){toast('请填写物料名称','t-err');return;}
+  if(bomModalMode==='add'){
+    if(bomNodes.find(n=>n.code===code)){toast('编码已存在，请使用不同编码','t-err');return;}
+    bomNodes.push({code,parentCode:bomModalParent,name,spec,qty,unit,type,remark});
+    // also push to mats for stock tracking
+    if(!mats.find(m=>m.code===code)){
+      const lvl = bomModalParent ? '1.x' : '1';
+      mats.push({level:lvl,code,name,spec,qty,unit,type,remark,cat:'其他',stock});
+    }
+    toast(`已添加节点：${name}`,'t-ok');
+    logBomChange('新增', code, name);
+  } else {
+    const node=getNode(code);
+    if(node){Object.assign(node,{name,spec,qty,unit,type,remark});}
+    const m=mats.find(m2=>m2.code===code);
+    if(m){Object.assign(m,{name,spec,qty,unit,type,remark,stock});}
+    toast(`已更新节点：${name}`,'t-ok');
+  }
+  closeBomModal();
+  renderBomTree();
+  if(selectedBomCode) renderBomDetail(selectedBomCode);
+  updateStats();
+}
+function deleteBomNode(code){
+  const node=getNode(code); if(!node)return;
+  const desc=countDescendants(code);
+  const msg=desc>0?`确认删除"${node.name}"及其 ${desc} 个子节点？此操作不可撤销。`:`确认删除"${node.name}"？`;
+  if(!confirm(msg))return;
+  // remove node and all descendants
+  function removeRec(c){ getChildren(c).forEach(ch=>removeRec(ch.code)); bomNodes=bomNodes.filter(n=>n.code!==c); }
+  removeRec(code);
+  if(selectedBomCode===code||getPath(selectedBomCode).find(n=>n.code===code)){
+    selectedBomCode=null;
+    document.getElementById('bom-placeholder').style.display='flex';
+    document.getElementById('bom-node-detail').style.display='none';
+  }
+  renderBomTree();
+  toast(`已删除节点：${node.name}`,'t-warn');
+  updateStats();
+}
+
+// ── BOM EXPORT ──
+function exportBomCsv() {
+  const header = ['层级深度','物料编码','父级编码','物料名称','规格/型号','数量','单位','物料类型','当前库存','备注'];
+  const rows = bomNodes.map(n => {
+    const stock = getStockForCode(n.code);
+    const depth = getDepth(n.code);
+    return [depth, n.code, n.parentCode||'', n.name, n.spec||'', n.qty||'', n.unit||'', n.type||'', stock===null?'':stock, n.remark||''];
+  });
+  const csv = [header, ...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `BOM_智能液压缸_${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.csv`;
+  a.click();
+  toast('BOM已导出为CSV文件','t-ok');
+}
+
+// ── BOM CHANGE LOG ──
+let bomChangeLogs = [];
+function logBomChange(action, code, name) {
+  bomChangeLogs.unshift({action, code, name, time: new Date(), operator:'admin'});
+}
+
+// ════════════════════════════════════
+// ══ 库存台账 JS ══
+// ════════════════════════════════════
+let ledgerFilter = '全部';
+let flowFilter   = '全部';
+const SAFE_STOCK = 10; // 安全库存线
+
+function renderStockPage() {
+  // stats
+  const total = mats.length;
+  const sumAll = mats.reduce((s,m)=>s+(typeof m.stock==='number'?m.stock:0),0);
+  const ok   = mats.filter(m=>m.stock>=10).length;
+  const warn = mats.filter(m=>m.stock>0&&m.stock<10).length;
+  const zero = mats.filter(m=>m.stock===0).length;
+  document.getElementById('sl-total').textContent = total;
+  document.getElementById('sl-sum').textContent   = sumAll;
+  document.getElementById('sl-ok').textContent    = ok;
+  document.getElementById('sl-warn').textContent  = warn;
+  document.getElementById('sl-zero').textContent  = zero;
+  document.getElementById('sl-logs').textContent  = logs.length;
+
+  // heatmap
+  const hm = document.getElementById('stockHeatmap');
+  hm.innerHTML = mats.map(m=>{
+    const s=m.stock;
+    const col = s===0?'var(--red)':s<10?'var(--yellow)':'var(--green)';
+    const bg  = s===0?'rgba(248,113,113,.2)':s<10?'rgba(245,197,24,.15)':'rgba(34,211,160,.12)';
+    return `<div title="${m.name}（${m.code}）：${s} ${m.unit}"
+      onclick="switchPage('query')"
+      style="background:${bg};border:1px solid ${col};border-radius:6px;padding:6px 10px;cursor:pointer;transition:all .12s;min-width:80px;text-align:center"
+      onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:${col}">${s}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70px">${m.name}</div>
+    </div>`;
+  }).join('');
+
+  renderLedger();
+  renderFlow();
+}
+
+function setLedgerFilter(f){
+  ledgerFilter=f;
+  document.querySelectorAll('#page-stock .filter-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.trim().includes(f)||(f==='全部'&&b.textContent.trim()==='全部'));
+    b.classList.toggle('all', b.textContent.trim()==='全部');
+  });
+  renderLedger();
+}
+
+function renderLedger(){
+  const q=(document.getElementById('ledgerSearch')?.value||'').toLowerCase();
+  let data=mats.filter(m=>{
+    const mq=!q||[m.name,m.code,m.cat].join(' ').toLowerCase().includes(q);
+    if(ledgerFilter==='充足')  return mq && m.stock>=10;
+    if(ledgerFilter==='预警')  return mq && m.stock>0 && m.stock<10;
+    if(ledgerFilter==='零库存')return mq && m.stock===0;
+    return mq;
+  });
+  document.getElementById('ledger-count').textContent=data.length+' 条';
+  document.getElementById('ledger-info').textContent=`显示 ${data.length} 条，共 ${mats.length} 条`;
+  const tbody=document.getElementById('ledgerBody');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="11"><div class="empty-state"><div class="icon">📭</div><p>无匹配数据</p></div></td></tr>`;return;}
+
+  tbody.innerHTML=data.map(m=>{
+    const inTotal  = logs.filter(l=>l.code===m.code&&l.dir==='入库').reduce((s,l)=>s+l.qty,0);
+    const outTotal = logs.filter(l=>l.code===m.code&&l.dir==='出库').reduce((s,l)=>s+l.qty,0);
+    const last     = logs.find(l=>l.code===m.code);
+    const s=m.stock;
+    const statusCol=s===0?'var(--red)':s<10?'var(--yellow)':'var(--green)';
+    const statusBg =s===0?'rgba(248,113,113,.15)':s<10?'rgba(245,197,24,.12)':'rgba(34,211,160,.12)';
+    const statusTxt=s===0?'❌ 零库存':s<10?'⚠ 预警':'✅ 充足';
+    const stockCol =s===0?'var(--text3)':s<10?'var(--red)':'var(--green)';
+    const progress=Math.min(100,Math.round(s/Math.max(s+outTotal,1)*100));
+    return `<tr>
+      <td class="code-cell">${m.code}</td>
+      <td style="font-weight:500">${m.name}</td>
+      <td style="font-size:11px;color:var(--text3)">${m.cat||'—'}</td>
+      <td style="text-align:right;font-family:var(--mono);font-weight:700;color:${stockCol}">${s}</td>
+      <td class="unit-cell">${m.unit}</td>
+      <td style="text-align:right;font-family:var(--mono);font-size:12px;color:var(--text3)">${SAFE_STOCK}</td>
+      <td style="text-align:right;font-family:var(--mono);font-size:12px;color:var(--green)">${inTotal||'—'}</td>
+      <td style="text-align:right;font-family:var(--mono);font-size:12px;color:var(--red)">${outTotal||'—'}</td>
+      <td><span style="background:${statusBg};color:${statusCol};border:1px solid ${statusCol};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500">${statusTxt}</span></td>
+      <td style="font-size:11px;color:var(--text3)">${last?fmtDT(last.time):'—'}</td>
+      <td><div style="display:flex;gap:5px">
+        <button class="act-btn act-in"  onclick="openModal('in','${m.code}')">入库</button>
+        <button class="act-btn act-out" onclick="openModal('out','${m.code}')">出库</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function setFlowFilter(f){
+  flowFilter=f;
+  document.querySelectorAll('#page-stock .table-header-bar:last-of-type .filter-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent.trim()===f||(f==='全部'&&b.textContent.trim()==='全部'));
+    b.classList.toggle('all',b.textContent.trim()==='全部');
+  });
+  renderFlow();
+}
+
+function renderFlow(){
+  const data=flowFilter==='全部'?logs:logs.filter(l=>l.dir===flowFilter);
+  document.getElementById('flow-count').textContent=data.length;
+  const wrap=document.getElementById('flowList');
+  if(!data.length){wrap.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3);font-size:13px">暂无流水记录</div>';return;}
+  wrap.innerHTML=data.map(l=>{
+    const isIn=l.dir==='入库';
+    return `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid rgba(30,45,69,.5)">
+      <div style="width:32px;height:32px;border-radius:7px;background:${isIn?'var(--green-bg)':'var(--red-bg)'};display:flex;align-items:center;justify-content:center;font-size:14px">${isIn?'📥':'📤'}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600">${l.name} <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${l.code}</span></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">${l.docno} · ${l.operator} · ${l.warehouse}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:15px;color:${isIn?'var(--green)':'var(--red)'}">${isIn?'+':'-'}${l.qty} ${l.unit}</div>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:2px">${fmtDT(l.time)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportLedgerCsv(){
+  const rows=[['物料编码','物料名称','类别','当前库存','单位','入库累计','出库累计','状态']];
+  mats.forEach(m=>{
+    const inn=logs.filter(l=>l.code===m.code&&l.dir==='入库').reduce((s,l)=>s+l.qty,0);
+    const out=logs.filter(l=>l.code===m.code&&l.dir==='出库').reduce((s,l)=>s+l.qty,0);
+    const st=m.stock===0?'零库存':m.stock<10?'预警':'充足';
+    rows.push([m.code,m.name,m.cat||'',m.stock,m.unit,inn,out,st]);
+  });
+  dlCsv(rows,'库存台账.csv');
+}
+
+// ════════════════════════════════════
+// ══ 采购计划 JS ══
+// ════════════════════════════════════
+let purchasePlans = []; // {id,code,name,unit,curStock,qty,priority,status,date,supplier,remark,createdAt}
+let planFilter = '全部';
+let planSeq = 1;
+
+const PRIORITY_CFG = {
+  '紧急': {col:'var(--red)',   bg:'rgba(248,113,113,.15)', icon:'🔴'},
+  '较高': {col:'var(--yellow)',bg:'rgba(245,197,24,.12)',  icon:'🟡'},
+  '普通': {col:'var(--green)', bg:'rgba(34,211,160,.12)',  icon:'🟢'},
+};
+const STATUS_CFG = {
+  '待采购':{col:'var(--accent2)',bg:'rgba(14,165,233,.12)',icon:'📋'},
+  '采购中': {col:'var(--yellow)',bg:'rgba(245,197,24,.12)', icon:'🚚'},
+  '已到货': {col:'var(--green)', bg:'rgba(34,211,160,.12)', icon:'✅'},
+  '已取消': {col:'var(--text3)', bg:'rgba(75,96,128,.12)',  icon:'❌'},
+};
+
+function renderPurchasePage(){
+  const pending = purchasePlans.filter(p=>p.status==='待采购').length;
+  const ordered = purchasePlans.filter(p=>p.status==='采购中').length;
+  const done    = purchasePlans.filter(p=>p.status==='已到货').length;
+  const urgent  = mats.filter(m=>m.stock===0).length;
+  const budget  = purchasePlans.filter(p=>p.status!=='已取消').reduce((s,p)=>s+p.qty*0.05,0).toFixed(1);
+  document.getElementById('pc-pending').textContent = pending;
+  document.getElementById('pc-ordered').textContent = ordered;
+  document.getElementById('pc-done').textContent    = done;
+  document.getElementById('pc-urgent').textContent  = urgent;
+  document.getElementById('pc-budget').textContent  = budget;
+  document.getElementById('plan-count').textContent = purchasePlans.length;
+
+  // urgent banner
+  const urgentMats = mats.filter(m=>m.stock===0);
+  const banner = document.getElementById('urgentBanner');
+  if(urgentMats.length){
+    banner.style.display='flex';
+    document.getElementById('urgentText').textContent=`以下物料零库存：${urgentMats.map(m=>m.name).join('、')}`;
+  } else { banner.style.display='none'; }
+
+  renderPurchasePlan();
+}
+
+function setPlanFilter(f){
+  planFilter=f;
+  document.querySelectorAll('#page-purchase .filter-btn').forEach(b=>{
+    const t=b.textContent.trim();
+    b.classList.toggle('active',t===f||(f==='全部'&&t==='全部'));
+    b.classList.toggle('all',t==='全部');
+  });
+  renderPurchasePlan();
+}
+
+function renderPurchasePlan(){
+  const q=(document.getElementById('planSearch')?.value||'').toLowerCase();
+  let data=purchasePlans.filter(p=>{
+    const mq=!q||[p.name,p.code].join(' ').toLowerCase().includes(q);
+    return mq && (planFilter==='全部'||p.status===planFilter);
+  });
+  document.getElementById('plan-count').textContent=data.length;
+  document.getElementById('plan-info').textContent=`显示 ${data.length} 条，共 ${purchasePlans.length} 条`;
+  const tbody=document.getElementById('planBody');
+  if(!data.length){
+    tbody.innerHTML=`<tr><td colspan="11"><div class="empty-state"><div class="icon">${purchasePlans.length?'📭':'🛒'}</div><p>${purchasePlans.length?'无匹配计划':'暂无采购计划，点击"智能生成计划"自动创建'}</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=data.map(p=>{
+    const pri=PRIORITY_CFG[p.priority]||PRIORITY_CFG['普通'];
+    const sta=STATUS_CFG[p.status]||STATUS_CFG['待采购'];
+    const sc=p.curStock===0?'var(--red)':p.curStock<10?'var(--yellow)':'var(--green)';
+    const overdue = p.status==='待采购'&&p.date&&new Date(p.date)<new Date();
+    return `<tr>
+      <td class="code-cell">${p.id}</td>
+      <td class="code-cell">${p.code}</td>
+      <td style="font-weight:500">${p.name}</td>
+      <td style="text-align:right;font-family:var(--mono);font-weight:700;color:${sc}">${p.curStock}</td>
+      <td style="text-align:right;font-family:var(--mono);font-weight:700;color:var(--accent2)">${p.qty}</td>
+      <td class="unit-cell">${p.unit}</td>
+      <td><span style="background:${pri.bg};color:${pri.col};border:1px solid ${pri.col};padding:2px 8px;border-radius:4px;font-size:11px">${pri.icon} ${p.priority}</span></td>
+      <td><span style="background:${sta.bg};color:${sta.col};border:1px solid ${sta.col};padding:2px 8px;border-radius:4px;font-size:11px">${sta.icon} ${p.status}</span></td>
+      <td style="font-size:12px;color:${overdue?'var(--red)':'var(--text3)'}">${p.date||'—'}${overdue?' ⚠':''}</td>
+      <td style="font-size:12px;color:var(--text2)">${p.supplier||'—'}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+        ${p.status==='待采购'?`<button class="act-btn" style="background:rgba(245,197,24,.12);color:var(--yellow);border-color:rgba(245,197,24,.3)" onclick="setPlanStatus('${p.id}','采购中')">下单</button>`:''}
+        ${p.status==='采购中'?`<button class="act-btn act-in" onclick="receivePlan('${p.id}')">到货</button>`:''}
+        ${p.status!=='已到货'&&p.status!=='已取消'?`<button class="act-btn act-out" onclick="setPlanStatus('${p.id}','已取消')">取消</button>`:''}
+        <button class="act-btn" style="background:var(--panel2);color:var(--text2);border-color:var(--border)" onclick="openPurchaseModal('${p.id}')">✏</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function setPlanStatus(id, status){
+  const p=purchasePlans.find(x=>x.id===id); if(!p)return;
+  p.status=status;
+  toast(`采购单 ${id} 已更新为：${status}`,'t-ok');
+  renderPurchasePage();
+}
+
+function receivePlan(id){
+  const p=purchasePlans.find(x=>x.id===id); if(!p)return;
+  const m=mats.find(m=>m.code===p.code);
+  if(m){
+    m.stock+=p.qty;
+    logs.unshift({id:Date.now(),dir:'入库',code:p.code,name:p.name,qty:p.qty,unit:p.unit,operator:'采购系统',warehouse:'主仓库 A区',docno:p.id,remark:'采购到货入库',time:new Date()});
+    toast(`采购到货入库：${p.name} × ${p.qty} ${p.unit}`,'t-ok');
+  }
+  p.status='已到货';
+  applyFilters();
+  updateStats();
+  renderPurchasePage();
+}
+
+function autoGenPlan(){
+  const needed=mats.filter(m=>m.stock<SAFE_STOCK&&m.type!=='成品');
+  if(!needed.length){toast('当前无需补货物料，库存充足','t-ok');return;}
+  let added=0;
+  needed.forEach(m=>{
+    if(purchasePlans.find(p=>p.code===m.code&&p.status==='待采购')) return;
+    const suggestQty=Math.max(SAFE_STOCK*2-m.stock,1);
+    const priority=m.stock===0?'紧急':m.stock<5?'较高':'普通';
+    const daysAdd=m.stock===0?3:m.stock<5?7:14;
+    const dt=new Date(); dt.setDate(dt.getDate()+daysAdd);
+    const dateStr=dt.toISOString().slice(0,10);
+    const id=`PO${new Date().getFullYear().toString().slice(2)}${String(new Date().getMonth()+1).padStart(2,'0')}-${String(planSeq++).padStart(4,'0')}`;
+    purchasePlans.push({id,code:m.code,name:m.name,unit:m.unit,curStock:m.stock,qty:suggestQty,priority,status:'待采购',date:dateStr,supplier:'',remark:'系统自动生成',createdAt:new Date()});
+    added++;
+  });
+  toast(`已生成 ${added} 条采购计划`,'t-ok');
+  renderPurchasePage();
+}
+
+function openPurchaseModal(id){
+  const sel=document.getElementById('pm-mat');
+  sel.innerHTML='<option value="">— 请选择 —</option>'+mats.map(m=>`<option value="${m.code}">${m.code} · ${m.name}</option>`).join('');
+  // default date = 7 days from now
+  const d=new Date(); d.setDate(d.getDate()+7);
+  document.getElementById('pm-date').value=d.toISOString().slice(0,10);
+  if(id){
+    const p=purchasePlans.find(x=>x.id===id); if(!p)return;
+    document.getElementById('pm-mat').value=p.code;
+    document.getElementById('pm-qty').value=p.qty;
+    document.getElementById('pm-priority').value=p.priority;
+    document.getElementById('pm-date').value=p.date||d.toISOString().slice(0,10);
+    document.getElementById('pm-supplier').value=p.supplier||'';
+    document.getElementById('pm-remark').value=p.remark||'';
+    document.getElementById('pm-title').textContent='编辑采购计划';
+    document.getElementById('pm-icon').textContent='✏️';
+    document.getElementById('purchaseModalOverlay').dataset.editId=id;
+  } else {
+    document.getElementById('pm-mat').value='';
+    document.getElementById('pm-qty').value='';
+    document.getElementById('pm-priority').value='较高';
+    document.getElementById('pm-supplier').value='';
+    document.getElementById('pm-remark').value='';
+    document.getElementById('pm-title').textContent='新增采购计划';
+    document.getElementById('pm-icon').textContent='🛒';
+    delete document.getElementById('purchaseModalOverlay').dataset.editId;
+  }
+  onPmMatChange();
+  document.getElementById('purchaseModalOverlay').classList.add('show');
+}
+function closePurchaseModal(){ document.getElementById('purchaseModalOverlay').classList.remove('show'); }
+function onPmMatChange(){
+  const code=document.getElementById('pm-mat').value;
+  const m=mats.find(x=>x.code===code);
+  document.getElementById('pm-cur-stock').value=m?`${m.stock} ${m.unit}`:'—';
+}
+function submitPurchaseModal(){
+  const code=document.getElementById('pm-mat').value;
+  const qty=parseInt(document.getElementById('pm-qty').value);
+  const priority=document.getElementById('pm-priority').value;
+  const date=document.getElementById('pm-date').value;
+  const supplier=document.getElementById('pm-supplier').value.trim();
+  const remark=document.getElementById('pm-remark').value.trim();
+  if(!code){toast('请选择物料','t-err');return;}
+  if(isNaN(qty)||qty<=0){toast('请输入有效数量','t-err');return;}
+  const m=mats.find(x=>x.code===code);
+  const editId=document.getElementById('purchaseModalOverlay').dataset.editId;
+  if(editId){
+    const p=purchasePlans.find(x=>x.id===editId);
+    if(p){Object.assign(p,{code,name:m?.name||code,unit:m?.unit||'件',curStock:m?.stock||0,qty,priority,date,supplier,remark});}
+    toast('采购计划已更新','t-ok');
+  } else {
+    const id=`PO${new Date().getFullYear().toString().slice(2)}${String(new Date().getMonth()+1).padStart(2,'0')}-${String(planSeq++).padStart(4,'0')}`;
+    purchasePlans.push({id,code,name:m?.name||code,unit:m?.unit||'件',curStock:m?.stock||0,qty,priority,status:'待采购',date,supplier,remark,createdAt:new Date()});
+    toast('采购计划已添加','t-ok');
+  }
+  closePurchaseModal();
+  renderPurchasePage();
+}
+
+function exportPurchaseCsv(){
+  const rows=[['采购单号','物料编码','物料名称','当前库存','采购量','单位','优先级','状态','计划到货','供应商']];
+  purchasePlans.forEach(p=>rows.push([p.id,p.code,p.name,p.curStock,p.qty,p.unit,p.priority,p.status,p.date||'',p.supplier||'']));
+  dlCsv(rows,'采购计划.csv');
+}
+
+function dlCsv(rows, filename){
+  const bom='\uFEFF';
+  const csv=bom+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=filename; a.click();
+}
+
+// ════════════════════════════════════
+// ══ 权限管理 JS ══
+// ════════════════════════════════════
+
+// ── 功能模块定义 ──
+const PERM_MODULES = [
+  { id:'query',    name:'物料查询', icon:'🔍', perms:[
+    {id:'view',   label:'查看物料清单'},
+    {id:'search', label:'搜索/筛选'},
+    {id:'detail', label:'查看物料详情'},
+    {id:'export', label:'导出数据'},
+  ]},
+  { id:'stock',    name:'库存管理', icon:'📦', perms:[
+    {id:'view',    label:'查看库存台账'},
+    {id:'in',      label:'入库操作'},
+    {id:'out',     label:'出库操作'},
+    {id:'adjust',  label:'库存调整'},
+  ]},
+  { id:'bom',      name:'BOM管理', icon:'🌲', perms:[
+    {id:'view',    label:'查看BOM结构'},
+    {id:'add',     label:'新增节点'},
+    {id:'edit',    label:'编辑节点'},
+    {id:'delete',  label:'删除节点'},
+  ]},
+  { id:'purchase', name:'采购计划', icon:'🛒', perms:[
+    {id:'view',    label:'查看采购计划'},
+    {id:'add',     label:'新增采购单'},
+    {id:'approve', label:'审批/确认'},
+    {id:'receive', label:'到货确认'},
+  ]},
+  { id:'acl',      name:'权限管理', icon:'🔐', perms:[
+    {id:'view',    label:'查看权限配置'},
+    {id:'manage',  label:'管理人员账号'},
+    {id:'config',  label:'配置角色权限'},
+    {id:'admin',   label:'超级管理员'},
+  ]},
+];
+
+// ── 预置角色 ──
+let aclRoles = [
+  {
+    id:'admin', name:'系统管理员', icon:'👨‍💼', color:'rgba(167,139,250,.15)',
+    desc:'拥有全部权限，负责系统配置和用户管理',
+    perms:{ query:['view','search','detail','export'], stock:['view','in','out','adjust'], bom:['view','add','edit','delete'], purchase:['view','add','approve','receive'], acl:['view','manage','config','admin'] }
+  },
+  {
+    id:'warehouse', name:'库房管理员', icon:'🏭', color:'rgba(14,165,233,.15)',
+    desc:'负责仓库日常管理，可执行出入库操作',
+    perms:{ query:['view','search','detail','export'], stock:['view','in','out','adjust'], bom:['view'], purchase:['view','receive'], acl:[] }
+  },
+  {
+    id:'operator', name:'产线操作工人', icon:'🔧', color:'rgba(34,211,160,.15)',
+    desc:'产线一线人员，可查看物料和申请出库',
+    perms:{ query:['view','search','detail'], stock:['view','out'], bom:['view'], purchase:['view'], acl:[] }
+  },
+  {
+    id:'planner', name:'生产计划员', icon:'📋', color:'rgba(245,197,24,.15)',
+    desc:'负责生产计划制定，可管理BOM和采购计划',
+    perms:{ query:['view','search','detail','export'], stock:['view'], bom:['view','add','edit'], purchase:['view','add','approve'], acl:[] }
+  },
+  {
+    id:'purchaser', name:'采购员', icon:'🛒', color:'rgba(251,146,60,.15)',
+    desc:'负责物料采购，管理采购单和供应商',
+    perms:{ query:['view','search','detail'], stock:['view'], bom:['view'], purchase:['view','add','approve','receive'], acl:[] }
+  },
+  {
+    id:'quality', name:'质检员', icon:'🔍', color:'rgba(248,113,113,.15)',
+    desc:'负责物料质量检验，只读权限为主',
+    perms:{ query:['view','search','detail','export'], stock:['view'], bom:['view'], purchase:['view'], acl:[] }
+  },
+  {
+    id:'supervisor', name:'车间主任', icon:'👷', color:'rgba(34,211,160,.15)',
+    desc:'车间管理负责人，可查看全部数据及审批',
+    perms:{ query:['view','search','detail','export'], stock:['view','in','out'], bom:['view','add','edit'], purchase:['view','approve','receive'], acl:['view'] }
+  },
+];
+
+// ── 预置人员 ──
+let aclUsers = [
+  {id:'u001',name:'张伟',   empId:'EMP001',account:'admin',   roleId:'admin',     dept:'信息中心',    phone:'13800001111', status:'active',  lastLogin:new Date(Date.now()-60000)},
+  {id:'u002',name:'李仓库', empId:'EMP002',account:'likucun', roleId:'warehouse', dept:'仓储部',      phone:'13800002222', status:'active',  lastLogin:new Date(Date.now()-3600000)},
+  {id:'u003',name:'王师傅', empId:'EMP003',account:'wangchan',roleId:'operator',  dept:'一车间产线A', phone:'13800003333', status:'active',  lastLogin:new Date(Date.now()-7200000)},
+  {id:'u004',name:'刘计划', empId:'EMP004',account:'liuplan', roleId:'planner',   dept:'生产计划部',  phone:'13800004444', status:'active',  lastLogin:new Date(Date.now()-86400000)},
+  {id:'u005',name:'陈采购', empId:'EMP005',account:'chenbuy',  roleId:'purchaser', dept:'采购部',      phone:'13800005555', status:'active',  lastLogin:new Date(Date.now()-172800000)},
+  {id:'u006',name:'赵质检', empId:'EMP006',account:'zhaoqa',  roleId:'quality',   dept:'质检部',      phone:'13800006666', status:'inactive',lastLogin:null},
+  {id:'u007',name:'孙主任', empId:'EMP007',account:'sunmgr',  roleId:'supervisor',dept:'二车间',      phone:'13800007777', status:'active',  lastLogin:new Date(Date.now()-1800000)},
+  {id:'u008',name:'周师傅', empId:'EMP008',account:'zhouchan',roleId:'operator',  dept:'一车间产线B', phone:'13800008888', status:'inactive',lastLogin:null},
+];
+
+let selectedRoleId = null;
+let editUserId = null;
+
+function renderAclPage() {
+  // stats
+  document.getElementById('as-roles').textContent  = aclRoles.length;
+  document.getElementById('as-users').textContent  = aclUsers.length;
+  document.getElementById('as-online').textContent = aclUsers.filter(u=>u.status==='active'&&u.lastLogin&&(Date.now()-new Date(u.lastLogin))<8*3600000).length;
+  document.getElementById('as-banned').textContent = aclUsers.filter(u=>u.status==='inactive').length;
+  renderRoleList();
+  renderUserTable();
+}
+
+function renderRoleList() {
+  const wrap = document.getElementById('roleList');
+  wrap.innerHTML = aclRoles.map(r => {
+    const cnt = aclUsers.filter(u=>u.roleId===r.id).length;
+    return `<div class="role-item${selectedRoleId===r.id?' selected':''}" onclick="selectRole('${r.id}')">
+      <div class="role-avatar" style="background:${r.color}">${r.icon}</div>
+      <div class="role-info">
+        <div class="role-name">${r.name}</div>
+        <div class="role-desc">${r.desc}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="role-count">${cnt}人</span>
+        ${r.id!=='admin'?`<button class="tree-act del" onclick="event.stopPropagation();deleteRole('${r.id}')" title="删除角色">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectRole(roleId) {
+  selectedRoleId = roleId;
+  renderRoleList();
+  renderPermGrid();
+  renderUserTable();
+  const r = aclRoles.find(x=>x.id===roleId);
+  document.getElementById('acl-role-name').textContent = r ? r.name : '—';
+}
+
+function renderPermGrid() {
+  const role = aclRoles.find(r=>r.id===selectedRoleId);
+  const wrap = document.getElementById('permGrid');
+  if (!role) { wrap.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text3);font-size:13px">← 请先选择左侧角色</div>'; return; }
+  const isAdmin = role.id === 'admin';
+  wrap.innerHTML = PERM_MODULES.map(mod => `
+    <div class="perm-module">
+      <div class="perm-module-name">${mod.icon} ${mod.name}</div>
+      <div class="perm-rows">
+        ${mod.perms.map(p => {
+          const checked = (role.perms[mod.id]||[]).includes(p.id);
+          return `<div class="perm-row">
+            <span class="perm-label">${p.label}</span>
+            <label class="toggle-wrap">
+              <input type="checkbox" data-mod="${mod.id}" data-perm="${p.id}" ${checked?'checked':''} ${isAdmin?'disabled':''}>
+              <span class="toggle-track"></span>
+            </label>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function savePerms() {
+  const role = aclRoles.find(r=>r.id===selectedRoleId);
+  if (!role) { toast('请先选择角色','t-err'); return; }
+  if (role.id === 'admin') { toast('管理员权限不可修改','t-err'); return; }
+  PERM_MODULES.forEach(mod => {
+    role.perms[mod.id] = [];
+    document.querySelectorAll(`#permGrid input[data-mod="${mod.id}"]`).forEach(cb => {
+      if (cb.checked) role.perms[mod.id].push(cb.dataset.perm);
+    });
+  });
+  toast(`已保存"${role.name}"的权限配置`, 't-ok');
+}
+
+function renderUserTable() {
+  const tbody = document.getElementById('userTableBody');
+  const users = selectedRoleId ? aclUsers.filter(u=>u.roleId===selectedRoleId) : aclUsers;
+  document.getElementById('acl-user-count').textContent = users.length + ' 人';
+  if (!users.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="bom-empty">该角色暂无人员</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = users.map(u => {
+    const role = aclRoles.find(r=>r.id===u.roleId);
+    const isOnline = u.status==='active' && u.lastLogin && (Date.now()-new Date(u.lastLogin))<8*3600000;
+    const lastStr = u.lastLogin ? fmtDT(u.lastLogin) : '从未登录';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="user-avatar-sm" style="background:${role?.color||'var(--panel2)'}">${role?.icon||'👤'}</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">${u.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${u.account}</div>
+          </div>
+        </div>
+      </td>
+      <td class="code-cell">${u.empId}</td>
+      <td style="font-size:12px;color:var(--text2)">${u.dept||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${u.phone||'—'}</td>
+      <td>
+        <span class="online-dot ${isOnline?'on':'off'}"></span>
+        <span style="font-size:12px;color:${u.status==='active'?'var(--green)':'var(--text3)'};margin-left:5px">${u.status==='active'?'正常':'已停用'}</span>
+      </td>
+      <td style="font-size:11px;color:var(--text3)">${lastStr}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="act-btn" style="background:var(--panel2);color:var(--text2);border-color:var(--border)" onclick="openUserModal('${u.id}')">✏</button>
+          <button class="act-btn ${u.status==='active'?'act-out':'act-in'}" onclick="toggleUserStatus('${u.id}')">${u.status==='active'?'停用':'启用'}</button>
+          <button class="act-btn act-out" onclick="deleteUser('${u.id}')">删</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleUserStatus(uid) {
+  const u = aclUsers.find(x=>x.id===uid); if(!u)return;
+  if(u.account==='admin'){toast('管理员账号不可停用','t-err');return;}
+  u.status = u.status==='active'?'inactive':'active';
+  toast(`${u.name} 账号已${u.status==='active'?'启用':'停用'}`, u.status==='active'?'t-ok':'t-warn');
+  renderAclPage();
+}
+
+function deleteUser(uid) {
+  const u = aclUsers.find(x=>x.id===uid); if(!u)return;
+  if(u.account==='admin'){toast('管理员账号不可删除','t-err');return;}
+  if(!confirm(`确认删除人员"${u.name}"？`))return;
+  aclUsers = aclUsers.filter(x=>x.id!==uid);
+  toast(`已删除人员：${u.name}`,'t-warn');
+  renderAclPage();
+}
+
+function deleteRole(rid) {
+  const r = aclRoles.find(x=>x.id===rid); if(!r)return;
+  const cnt = aclUsers.filter(u=>u.roleId===rid).length;
+  if(cnt>0){toast(`该角色下还有 ${cnt} 名人员，请先转移人员后再删除`,'t-err');return;}
+  if(!confirm(`确认删除角色"${r.name}"？`))return;
+  aclRoles = aclRoles.filter(x=>x.id!==rid);
+  if(selectedRoleId===rid) selectedRoleId=null;
+  toast(`已删除角色：${r.name}`,'t-warn');
+  renderAclPage();
+}
+
+// USER MODAL
+function openUserModal(uid) {
+  editUserId = uid;
+  const sel = document.getElementById('um-role');
+  sel.innerHTML = aclRoles.map(r=>`<option value="${r.id}">${r.icon} ${r.name}</option>`).join('');
+  if (uid) {
+    const u = aclUsers.find(x=>x.id===uid); if(!u)return;
+    document.getElementById('um-title').textContent = '编辑人员';
+    document.getElementById('um-icon').textContent  = '✏️';
+    document.getElementById('um-name').value    = u.name;
+    document.getElementById('um-empid').value   = u.empId;
+    document.getElementById('um-account').value = u.account;
+    document.getElementById('um-pwd').value     = '';
+    document.getElementById('um-role').value    = u.roleId;
+    document.getElementById('um-dept').value    = u.dept||'';
+    document.getElementById('um-phone').value   = u.phone||'';
+  } else {
+    document.getElementById('um-title').textContent = '新增人员';
+    document.getElementById('um-icon').textContent  = '🧑‍🏭';
+    ['um-name','um-empid','um-account','um-pwd','um-dept','um-phone'].forEach(id=>document.getElementById(id).value='');
+    if (selectedRoleId) document.getElementById('um-role').value = selectedRoleId;
+  }
+  document.getElementById('userModalOverlay').classList.add('show');
+}
+function closeUserModal() { document.getElementById('userModalOverlay').classList.remove('show'); }
+function submitUserModal() {
+  const name    = document.getElementById('um-name').value.trim();
+  const empId   = document.getElementById('um-empid').value.trim();
+  const account = document.getElementById('um-account').value.trim();
+  const roleId  = document.getElementById('um-role').value;
+  const dept    = document.getElementById('um-dept').value.trim();
+  const phone   = document.getElementById('um-phone').value.trim();
+  if(!name)   { toast('请填写姓名','t-err');return; }
+  if(!empId)  { toast('请填写工号','t-err');return; }
+  if(!account){ toast('请填写登录账号','t-err');return; }
+  if (editUserId) {
+    const u = aclUsers.find(x=>x.id===editUserId);
+    if(u) Object.assign(u,{name,empId,account,roleId,dept,phone});
+    toast(`已更新人员：${name}`,'t-ok');
+  } else {
+    if(aclUsers.find(u=>u.account===account)){toast('账号已存在','t-err');return;}
+    aclUsers.push({id:'u'+Date.now(),name,empId,account,roleId,dept,phone,status:'active',lastLogin:null});
+    toast(`已新增人员：${name}`,'t-ok');
+  }
+  closeUserModal();
+  renderAclPage();
+}
+
+// ROLE MODAL
+function openRoleModal() {
+  ['rm-name','rm-icon','rm-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rm-icon').value='👤';
+  document.getElementById('roleModalOverlay').classList.add('show');
+}
+function closeRoleModal() { document.getElementById('roleModalOverlay').classList.remove('show'); }
+function submitRoleModal() {
+  const name  = document.getElementById('rm-name').value.trim();
+  const icon  = document.getElementById('rm-icon').value.trim()||'👤';
+  const color = document.getElementById('rm-color').value;
+  const desc  = document.getElementById('rm-desc').value.trim();
+  if(!name){toast('请填写角色名称','t-err');return;}
+  const id = 'role_'+Date.now();
+  const emptyPerms = {};
+  PERM_MODULES.forEach(m=>emptyPerms[m.id]=[]);
+  aclRoles.push({id,name,icon,color,desc,perms:emptyPerms});
+  toast(`已新增角色：${name}`,'t-ok');
+  closeRoleModal();
+  renderAclPage();
+}
+
+// ════════════════════════════════════
+// init
+applyFilters();
+</script>
+</body>
+</html>

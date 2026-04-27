@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MES 制造执行系统 — 快换头产线教学版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #060d1a;
+    --bg-panel: #0b1628;
+    --bg-card: #0f1e35;
+    --bg-card2: #112040;
+    --accent-cyan: #00e5ff;
+    --accent-blue: #1a7fff;
+    --accent-green: #00e676;
+    --accent-yellow: #ffea00;
+    --accent-orange: #ff9100;
+    --accent-red: #ff3d00;
+    --accent-purple: #d500f9;
+    --text-primary: #e8f4ff;
+    --text-secondary: #7ea8cc;
+    --text-muted: #3d6480;
+    --border: rgba(0,229,255,0.15);
+    --border-bright: rgba(0,229,255,0.4);
+    --glow-cyan: 0 0 20px rgba(0,229,255,0.3);
+    --glow-green: 0 0 20px rgba(0,230,118,0.3);
+    --glow-red: 0 0 20px rgba(255,61,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,13,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .header-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900; font-size: 18px;
+    color: var(--accent-cyan);
+    letter-spacing: 3px;
+    text-shadow: var(--glow-cyan);
+    white-space: nowrap;
+  }
+  .header-logo span { color: var(--text-secondary); font-weight: 400; font-size: 12px; margin-left: 8px; letter-spacing: 2px; }
+  .header-nav { display: flex; gap: 2px; margin-left: 12px; }
+  .nav-btn {
+    padding: 6px 16px; border: none; cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13px;
+    border-radius: 4px; transition: all 0.2s;
+    background: transparent; color: var(--text-secondary);
+  }
+  .nav-btn:hover { background: rgba(0,229,255,0.08); color: var(--text-primary); }
+  .nav-btn.active { background: rgba(0,229,255,0.15); color: var(--accent-cyan); border: 1px solid var(--border-bright); }
+  .header-status { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+  .status-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; animation: pulse 2s infinite; }
+  .status-dot.green { background: var(--accent-green); box-shadow: var(--glow-green); }
+  .status-dot.yellow { background: var(--accent-yellow); }
+  .status-dot.red { background: var(--accent-red); box-shadow: var(--glow-red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .clock { font-family: 'Share Tech Mono', monospace; font-size: 15px; color: var(--accent-cyan); letter-spacing: 2px; }
+
+  /* Layout */
+  .app { position: relative; z-index: 1; }
+  .page { display: none; padding: 20px 24px; }
+  .page.active { display: block; }
+
+  /* Section title */
+  .section-title {
+    font-family: 'Orbitron', monospace; font-size: 11px;
+    color: var(--accent-cyan); letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--accent-cyan), transparent);
+  }
+  .card-title { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 1px; }
+  .card-value { font-family: 'Orbitron', monospace; font-size: 28px; color: var(--text-primary); }
+  .card-value.green { color: var(--accent-green); text-shadow: var(--glow-green); }
+  .card-value.cyan { color: var(--accent-cyan); text-shadow: var(--glow-cyan); }
+  .card-value.yellow { color: var(--accent-yellow); }
+  .card-value.red { color: var(--accent-red); }
+  .card-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Grid layouts */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+  /* Tables */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left; padding: 8px 12px;
+    font-size: 11px; font-weight: 500; letter-spacing: 1px;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+    background: rgba(0,229,255,0.04);
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid rgba(0,229,255,0.06); }
+  .data-table tr:hover td { background: rgba(0,229,255,0.04); }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* Status chips */
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .chip.running { background: rgba(0,230,118,0.12); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
+  .chip.waiting { background: rgba(255,234,0,0.1); color: var(--accent-yellow); border: 1px solid rgba(255,234,0,0.3); }
+  .chip.done { background: rgba(0,229,255,0.1); color: var(--accent-cyan); border: 1px solid var(--border-bright); }
+  .chip.error { background: rgba(255,61,0,0.12); color: var(--accent-red); border: 1px solid rgba(255,61,0,0.3); }
+  .chip.idle { background: rgba(61,100,128,0.2); color: var(--text-muted); border: 1px solid var(--border); }
+  .chip::before { content:'●'; font-size: 7px; }
+
+  /* Progress bar */
+  .progress-wrap { background: rgba(0,229,255,0.08); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .progress-fill.cyan { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+  .progress-fill.green { background: var(--accent-green); }
+  .progress-fill.yellow { background: var(--accent-yellow); }
+  .progress-fill.red { background: var(--accent-red); }
+
+  /* Buttons */
+  .btn {
+    padding: 7px 18px; border-radius: 5px; font-size: 13px; cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif; font-weight: 500;
+    transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent-cyan); color: var(--bg-dark); }
+  .btn-primary:hover { background: #00b8d4; box-shadow: var(--glow-cyan); }
+  .btn-outline { background: transparent; color: var(--accent-cyan); border: 1px solid var(--border-bright); }
+  .btn-outline:hover { background: rgba(0,229,255,0.1); }
+  .btn-danger { background: rgba(255,61,0,0.15); color: var(--accent-red); border: 1px solid rgba(255,61,0,0.3); }
+  .btn-danger:hover { background: rgba(255,61,0,0.25); }
+  .btn-sm { padding: 4px 12px; font-size: 12px; }
+  .btn-green { background: rgba(0,230,118,0.15); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
+
+  /* Timeline (process flow) */
+  .timeline { display: flex; align-items: flex-start; gap: 0; padding: 10px 0; }
+  .tl-step { flex: 1; text-align: center; position: relative; }
+  .tl-step::before {
+    content:''; position:absolute; top:18px; left:50%; right:-50%;
+    height:2px; background: var(--border);
+  }
+  .tl-step:last-child::before { display: none; }
+  .tl-step.done::before { background: var(--accent-cyan); }
+  .tl-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin: 0 auto 8px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    position: relative; z-index: 1;
+  }
+  .tl-step.done .tl-icon { border-color: var(--accent-cyan); background: rgba(0,229,255,0.1); }
+  .tl-step.active .tl-icon { border-color: var(--accent-yellow); background: rgba(255,234,0,0.1); animation: pulse 1.5s infinite; }
+  .tl-step.pending .tl-icon { opacity: 0.4; }
+  .tl-label { font-size: 11px; color: var(--text-secondary); }
+  .tl-step.active .tl-label { color: var(--accent-yellow); }
+  .tl-step.done .tl-label { color: var(--text-primary); }
+
+  /* Gauge */
+  .gauge-wrap { text-align: center; padding: 10px 0; }
+  .gauge-svg { display: block; margin: 0 auto; }
+  .gauge-val { font-family: 'Orbitron', monospace; font-size: 22px; }
+
+  /* Device grid */
+  .device-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .device-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px;
+    transition: border-color 0.3s;
+  }
+  .device-card:hover { border-color: var(--border-bright); }
+  .device-card.running { border-left: 3px solid var(--accent-green); }
+  .device-card.idle { border-left: 3px solid var(--text-muted); }
+  .device-card.error { border-left: 3px solid var(--accent-red); }
+  .device-card.maintenance { border-left: 3px solid var(--accent-yellow); }
+  .device-name { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .device-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .device-stats { display: flex; justify-content: space-between; font-size: 11px; }
+  .device-stat-val { font-family: 'Share Tech Mono', monospace; color: var(--accent-cyan); }
+
+  /* Log list */
+  .log-list { list-style: none; max-height: 260px; overflow-y: auto; }
+  .log-list::-webkit-scrollbar { width: 4px; }
+  .log-list::-webkit-scrollbar-track { background: transparent; }
+  .log-list::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+  .log-item {
+    display: flex; gap: 10px; padding: 7px 0;
+    border-bottom: 1px solid rgba(0,229,255,0.05);
+    font-size: 12px; align-items: flex-start;
+  }
+  .log-time { font-family: 'Share Tech Mono', monospace; color: var(--text-muted); white-space: nowrap; font-size: 11px; }
+  .log-badge { padding: 1px 7px; border-radius: 3px; font-size: 10px; white-space: nowrap; }
+  .log-badge.info { background: rgba(0,229,255,0.1); color: var(--accent-cyan); }
+  .log-badge.warn { background: rgba(255,234,0,0.1); color: var(--accent-yellow); }
+  .log-badge.error { background: rgba(255,61,0,0.1); color: var(--accent-red); }
+  .log-badge.ok { background: rgba(0,230,118,0.1); color: var(--accent-green); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg-panel); border: 1px solid var(--border-bright);
+    border-radius: 10px; padding: 28px; min-width: 480px; max-width: 600px;
+    box-shadow: 0 0 60px rgba(0,229,255,0.1);
+  }
+  .modal-title { font-family: 'Orbitron', monospace; font-size: 14px; color: var(--accent-cyan); margin-bottom: 20px; }
+  .form-row { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+  .form-input, .form-select {
+    width: 100%; padding: 9px 12px;
+    background: var(--bg-dark); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text-primary);
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13px;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--border-bright); }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  /* Sparkline */
+  .sparkline { width: 100%; height: 40px; }
+
+  /* Alert strip */
+  .alert-strip {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-radius: 6px;
+    margin-bottom: 14px; font-size: 13px;
+  }
+  .alert-strip.warn { background: rgba(255,145,0,0.1); border: 1px solid rgba(255,145,0,0.3); color: var(--accent-orange); }
+  .alert-strip.info { background: rgba(0,229,255,0.08); border: 1px solid var(--border-bright); color: var(--accent-cyan); }
+
+  /* AGV map */
+  .agv-map {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 8px; position: relative; height: 300px; overflow: hidden;
+  }
+  .map-zone {
+    position: absolute; border: 1px dashed var(--border-bright);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-muted); letter-spacing: 1px;
+    background: rgba(0,229,255,0.03);
+  }
+  .agv-dot {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent-yellow); border: 2px solid var(--bg-dark);
+    box-shadow: 0 0 12px var(--accent-yellow);
+    transition: all 2s ease; cursor: pointer;
+  }
+  .agv-dot::after {
+    content: attr(data-name); position: absolute; bottom: 120%;
+    left: 50%; transform: translateX(-50%);
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 3px; font-size: 10px;
+    color: var(--text-primary); white-space: nowrap; pointer-events: none;
+  }
+
+  /* KPI ring */
+  .kpi-ring { display: flex; justify-content: space-around; padding: 10px 0; }
+  .kpi-item { text-align: center; }
+  .kpi-num { font-family: 'Orbitron', monospace; font-size: 24px; color: var(--accent-cyan); }
+  .kpi-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Tab within page */
+  .inner-tabs { display: flex; gap: 2px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
+  .inner-tab {
+    padding: 6px 16px; font-size: 13px; cursor: pointer;
+    background: none; border: none; color: var(--text-muted);
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    font-family: 'Noto Sans SC', sans-serif;
+    transition: all 0.2s;
+  }
+  .inner-tab:hover { color: var(--text-primary); }
+  .inner-tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Notification dot */
+  .notif { display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent-red); font-size: 10px; color: white;
+    font-weight: 700; margin-left: 4px; }
+
+  .flex-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .flex-end { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
+  .spacer { flex: 1; }
+  .text-muted { color: var(--text-muted); font-size: 12px; }
+  .text-green { color: var(--accent-green); }
+  .text-red { color: var(--accent-red); }
+  .text-yellow { color: var(--accent-yellow); }
+  .mt-12 { margin-top: 12px; }
+  .mono { font-family: 'Share Tech Mono', monospace; }
+
+  /* Chart bars */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 80px; padding: 0 4px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-fill { width: 100%; border-radius: 3px 3px 0 0; transition: height 1s ease; min-height: 4px; }
+  .bar-fill.cyan { background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue)); }
+  .bar-fill.green { background: var(--accent-green); opacity: 0.8; }
+  .bar-label { font-size: 10px; color: var(--text-muted); }
+
+  /* Tooltip helpers */
+  [title] { cursor: help; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div style="display:flex;align-items:center;gap:10px;font-family:'Share Tech Mono',monospace;font-weight:600;font-size:16px;color:var(--accent-cyan);letter-spacing:.04em;white-space:nowrap"><div style="width:32px;height:32px;border:1.5px solid var(--accent-cyan);border-radius:6px;display:flex;align-items:center;justify-content:center;background:rgba(0,229,255,0.08);font-size:16px;flex-shrink:0">⚙️</div>重庆工业职业技术大学 · MES教学</div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">📊 总览</button>
+    <button class="nav-btn" onclick="showPage('orders',this)">📋 工单管理</button>
+    <button class="nav-btn" onclick="showPage('process',this)">⚙️ 加工监控</button>
+    <button class="nav-btn" onclick="showPage('quality',this)">🔍 质量检测</button>
+    <button class="nav-btn" onclick="showPage('logistics',this)">🚗 物流调度</button>
+    <button class="nav-btn" onclick="showPage('assembly',this)">🔩 装配流程</button>
+    <button class="nav-btn" onclick="showPage('devices',this)">🖥️ 设备管理</button>
+    <button class="nav-btn" onclick="showPage('reports',this)">📈 报表分析</button>
+  </nav>
+  <div class="header-status">
+    <div class="status-badge"><div class="status-dot green"></div>系统在线</div>
+    <div class="status-badge"><div class="status-dot green"></div>AGV × 3</div>
+    <div class="status-badge" id="alarmBadge"><div class="status-dot red"></div>预警 <span class="notif">2</span></div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="app">
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="alert-strip warn">⚠ 五轴加工中心 #1 主轴温度偏高（78°C），建议降速运行或检修</div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-title">今日工单</div>
+      <div class="card-value cyan">12</div>
+      <div class="card-sub">进行中 5 · 完成 6 · 异常 1</div>
+    </div>
+    <div class="card">
+      <div class="card-title">快换头产量</div>
+      <div class="card-value green">47</div>
+      <div class="card-sub">目标 60 件 · 完成率 78%</div>
+      <div class="progress-wrap mt-12"><div class="progress-fill cyan" style="width:78%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">综合良率</div>
+      <div class="card-value green">96.8%</div>
+      <div class="card-sub">不合格 3 件 · 返工 1 件</div>
+    </div>
+    <div class="card">
+      <div class="card-title">设备综合效率 OEE</div>
+      <div class="card-value yellow">82.4%</div>
+      <div class="card-sub">可用率 91% · 性能率 90% · 质量率 97%</div>
+    </div>
+  </div>
+
+  <div class="grid-2-1">
+    <!-- Production flow -->
+    <div class="card">
+      <div class="card-title section-title">生产流程实时状态</div>
+      <div class="timeline">
+        <div class="tl-step done">
+          <div class="tl-icon">📦</div>
+          <div class="tl-label">原料入库</div>
+        </div>
+        <div class="tl-step done">
+          <div class="tl-icon">🚗</div>
+          <div class="tl-label">AGV取料</div>
+        </div>
+        <div class="tl-step done">
+          <div class="tl-icon">🔧</div>
+          <div class="tl-label">三轴粗加工</div>
+        </div>
+        <div class="tl-step active">
+          <div class="tl-icon">⚙️</div>
+          <div class="tl-label">五轴精加工</div>
+        </div>
+        <div class="tl-step pending">
+          <div class="tl-icon">🔍</div>
+          <div class="tl-label">质量检测</div>
+        </div>
+        <div class="tl-step pending">
+          <div class="tl-icon">🔩</div>
+          <div class="tl-label">装配</div>
+        </div>
+        <div class="tl-step pending">
+          <div class="tl-icon">✅</div>
+          <div class="tl-label">成品入库</div>
+        </div>
+      </div>
+      <div class="mt-12">
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>当前批次 WO-2024-047</span><span class="text-yellow">五轴加工中 63%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill yellow" style="width:63%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>今日整体进度</span><span class="text-green">78%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill green" style="width:78%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="card">
+      <div class="card-title section-title">关键绩效指标</div>
+      <div class="kpi-ring">
+        <div class="kpi-item">
+          <div class="kpi-num">96.8<span style="font-size:14px">%</span></div>
+          <div class="kpi-label">质量合格率</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num">82.4<span style="font-size:14px">%</span></div>
+          <div class="kpi-label">OEE效率</div>
+        </div>
+      </div>
+      <div class="kpi-ring">
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:var(--accent-yellow)">78<span style="font-size:14px">%</span></div>
+          <div class="kpi-label">计划达成率</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:var(--accent-orange)">3</div>
+          <div class="kpi-label">今日预警次数</div>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">小时产能趋势</div>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar-fill cyan" style="height:40px"></div><div class="bar-label">08</div></div>
+          <div class="bar-col"><div class="bar-fill cyan" style="height:55px"></div><div class="bar-label">09</div></div>
+          <div class="bar-col"><div class="bar-fill cyan" style="height:50px"></div><div class="bar-label">10</div></div>
+          <div class="bar-col"><div class="bar-fill cyan" style="height:62px"></div><div class="bar-label">11</div></div>
+          <div class="bar-col"><div class="bar-fill green" style="height:45px"></div><div class="bar-label">12</div></div>
+          <div class="bar-col"><div class="bar-fill cyan" style="height:70px"></div><div class="bar-label">13</div></div>
+          <div class="bar-col"><div class="bar-fill cyan" style="height:58px"></div><div class="bar-label">14</div></div>
+          <div class="bar-col"><div class="bar-fill yellow" style="height:30px"></div><div class="bar-label">当前</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Quick device status -->
+    <div class="card">
+      <div class="card-title section-title">设备状态速览</div>
+      <table class="data-table">
+        <tr><th>设备</th><th>状态</th><th>利用率</th><th>主轴转速</th></tr>
+        <tr><td>1号三轴加工中心</td><td><span class="chip running">运行中</span></td><td><div style="display:flex;align-items:center;gap:6px"><div class="progress-wrap" style="width:60px"><div class="progress-fill green" style="width:89%"></div></div>89%</div></td><td class="mono">4200 rpm</td></tr>
+        <tr><td>2号三轴加工中心</td><td><span class="chip running">运行中</span></td><td><div style="display:flex;align-items:center;gap:6px"><div class="progress-wrap" style="width:60px"><div class="progress-fill green" style="width:75%"></div></div>75%</div></td><td class="mono">3800 rpm</td></tr>
+        <tr><td>五轴加工中心 #1</td><td><span class="chip running">运行中</span></td><td><div style="display:flex;align-items:center;gap:6px"><div class="progress-wrap" style="width:60px"><div class="progress-fill yellow" style="width:92%"></div></div>92%</div></td><td class="mono">5500 rpm</td></tr>
+        <tr><td>五轴加工中心 #2</td><td><span class="chip maintenance">保养中</span></td><td>—</td><td>—</td></tr>
+        <tr><td>AGV-01</td><td><span class="chip running">搬运中</span></td><td><div style="display:flex;align-items:center;gap:6px"><div class="progress-wrap" style="width:60px"><div class="progress-fill cyan" style="width:60%"></div></div>60%</div></td><td>—</td></tr>
+        <tr><td>装配机器人 #1</td><td><span class="chip idle">待机</span></td><td>—</td><td>—</td></tr>
+      </table>
+    </div>
+    <!-- System log -->
+    <div class="card">
+      <div class="card-title section-title">系统日志</div>
+      <ul class="log-list" id="dashLog">
+        <li class="log-item"><span class="log-time">14:32:18</span><span class="log-badge ok">OK</span><span>工单 WO-2024-047 五轴精加工工序启动</span></li>
+        <li class="log-item"><span class="log-time">14:28:45</span><span class="log-badge warn">预警</span><span>五轴加工中心 #1 主轴温度 78°C 超过阈值</span></li>
+        <li class="log-item"><span class="log-time">14:25:11</span><span class="log-badge ok">OK</span><span>AGV-02 完成原料转运，已到达数控加工区</span></li>
+        <li class="log-item"><span class="log-time">14:20:30</span><span class="log-badge info">INFO</span><span>批次 WO-2024-046 质量检测通过，转入装配</span></li>
+        <li class="log-item"><span class="log-time">14:15:02</span><span class="log-badge ok">OK</span><span>卡盘 #KC-034 加工完成，尺寸偏差 ±0.008mm</span></li>
+        <li class="log-item"><span class="log-time">13:58:44</span><span class="log-badge error">异常</span><span>锥头 #ZT-012 圆度超差 (0.021 > 0.015)，转入返工</span></li>
+        <li class="log-item"><span class="log-time">13:45:22</span><span class="log-badge info">INFO</span><span>MES 接收新订单 ORD-20240315-088 (快换头 × 5)</span></li>
+        <li class="log-item"><span class="log-time">13:30:00</span><span class="log-badge ok">OK</span><span>智能仓储补料完成，主盘加工块库存 → 48 件</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ORDERS ===== -->
+<div class="page" id="page-orders">
+  <div class="flex-end">
+    <button class="btn btn-primary" onclick="showModal('newOrderModal')">＋ 新建工单</button>
+    <button class="btn btn-outline">↓ 导出</button>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">全部工单</div><div class="card-value cyan">28</div></div>
+    <div class="card"><div class="card-title">进行中</div><div class="card-value yellow">5</div></div>
+    <div class="card"><div class="card-title">已完成</div><div class="card-value green">21</div></div>
+    <div class="card"><div class="card-title">异常工单</div><div class="card-value red">2</div></div>
+  </div>
+
+  <div class="card">
+    <div class="flex-row" style="margin-bottom:12px">
+      <div class="section-title" style="margin-bottom:0;flex:none">工单列表</div>
+      <input class="form-input" style="max-width:200px;padding:5px 10px" placeholder="搜索工单号...">
+      <select class="form-select" style="max-width:140px;padding:5px 10px">
+        <option>全部状态</option><option>进行中</option><option>已完成</option><option>异常</option>
+      </select>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>工单号</th><th>产品</th><th>数量</th><th>优先级</th><th>状态</th><th>当前工序</th><th>进度</th><th>计划完工</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">WO-2024-047</td><td>快换头主盘</td><td>10</td>
+          <td><span class="chip error">紧急</span></td>
+          <td><span class="chip running">加工中</span></td>
+          <td>五轴精加工</td>
+          <td><div style="display:flex;align-items:center;gap:6px;min-width:100px"><div class="progress-wrap" style="flex:1"><div class="progress-fill yellow" style="width:63%"></div></div>63%</div></td>
+          <td>15:30</td>
+          <td><button class="btn btn-sm btn-outline" onclick="showWorkorderDetail()">详情</button></td>
+        </tr>
+        <tr>
+          <td class="mono">WO-2024-046</td><td>快换头辅盘</td><td>10</td>
+          <td><span class="chip done">正常</span></td>
+          <td><span class="chip running">装配中</span></td>
+          <td>自动装配工位3</td>
+          <td><div style="display:flex;align-items:center;gap:6px;min-width:100px"><div class="progress-wrap" style="flex:1"><div class="progress-fill cyan" style="width:80%"></div></div>80%</div></td>
+          <td>16:00</td>
+          <td><button class="btn btn-sm btn-outline">详情</button></td>
+        </tr>
+        <tr>
+          <td class="mono">WO-2024-045</td><td>卡盘</td><td>20</td>
+          <td><span class="chip done">正常</span></td>
+          <td><span class="chip done">检测中</span></td>
+          <td>3D检测</td>
+          <td><div style="display:flex;align-items:center;gap:6px;min-width:100px"><div class="progress-wrap" style="flex:1"><div class="progress-fill cyan" style="width:92%"></div></div>92%</div></td>
+          <td>15:00</td>
+          <td><button class="btn btn-sm btn-outline">详情</button></td>
+        </tr>
+        <tr>
+          <td class="mono">WO-2024-044</td><td>锥头</td><td>15</td>
+          <td><span class="chip waiting">较高</span></td>
+          <td><span class="chip error">异常</span></td>
+          <td>返工处理</td>
+          <td><div style="display:flex;align-items:center;gap:6px;min-width:100px"><div class="progress-wrap" style="flex:1"><div class="progress-fill red" style="width:55%"></div></div>55%</div></td>
+          <td>17:00</td>
+          <td><button class="btn btn-sm btn-danger">处理</button></td>
+        </tr>
+        <tr>
+          <td class="mono">WO-2024-043</td><td>快换头主盘</td><td>8</td>
+          <td><span class="chip done">正常</span></td>
+          <td><span class="chip done">已完成</span></td>
+          <td>成品入库</td>
+          <td><div style="display:flex;align-items:center;gap:6px;min-width:100px"><div class="progress-wrap" style="flex:1"><div class="progress-fill green" style="width:100%"></div></div>100%</div></td>
+          <td>13:45 ✓</td>
+          <td><button class="btn btn-sm btn-outline">报告</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE: PROCESS ===== -->
+<div class="page" id="page-process">
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="switchTab(this,'proc-tab1')">加工中心状态</button>
+    <button class="inner-tab" onclick="switchTab(this,'proc-tab2')">工艺参数</button>
+    <button class="inner-tab" onclick="switchTab(this,'proc-tab3')">NC程序管理</button>
+  </div>
+
+  <div class="tab-pane active" id="proc-tab1">
+    <div class="device-grid">
+      <!-- 1号三轴 -->
+      <div class="device-card running">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">1号三轴加工中心</div>
+          <span class="chip running">运行中</span>
+        </div>
+        <div class="device-meta">工序1 · 快换头主盘 · 孔系加工</div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span class="text-muted">工序进度</span><span class="text-green">72%</span></div>
+          <div class="progress-wrap"><div class="progress-fill green" style="width:72%"></div></div>
+        </div>
+        <div class="device-stats">
+          <div><div class="text-muted">主轴转速</div><div class="device-stat-val">4200 rpm</div></div>
+          <div><div class="text-muted">进给速度</div><div class="device-stat-val">800 mm/min</div></div>
+          <div><div class="text-muted">主轴负载</div><div class="device-stat-val">68%</div></div>
+        </div>
+        <div class="device-stats mt-12">
+          <div><div class="text-muted">刀具寿命</div><div class="device-stat-val" style="color:var(--accent-yellow)">43%</div></div>
+          <div><div class="text-muted">温度</div><div class="device-stat-val">52°C</div></div>
+          <div><div class="text-muted">已加工</div><div class="device-stat-val">18件</div></div>
+        </div>
+      </div>
+      <!-- 2号三轴 -->
+      <div class="device-card running">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">2号三轴加工中心</div>
+          <span class="chip running">运行中</span>
+        </div>
+        <div class="device-meta">工序2 · 卡盘 · 孔系与螺纹加工</div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span class="text-muted">工序进度</span><span class="text-green">55%</span></div>
+          <div class="progress-wrap"><div class="progress-fill green" style="width:55%"></div></div>
+        </div>
+        <div class="device-stats">
+          <div><div class="text-muted">主轴转速</div><div class="device-stat-val">3800 rpm</div></div>
+          <div><div class="text-muted">进给速度</div><div class="device-stat-val">600 mm/min</div></div>
+          <div><div class="text-muted">主轴负载</div><div class="device-stat-val">54%</div></div>
+        </div>
+        <div class="device-stats mt-12">
+          <div><div class="text-muted">刀具寿命</div><div class="device-stat-val" style="color:var(--accent-green)">78%</div></div>
+          <div><div class="text-muted">温度</div><div class="device-stat-val">48°C</div></div>
+          <div><div class="text-muted">已加工</div><div class="device-stat-val">12件</div></div>
+        </div>
+      </div>
+      <!-- 五轴 #1 -->
+      <div class="device-card running" style="border-left-color:var(--accent-orange)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">五轴加工中心 #1 ⚠</div>
+          <span class="chip running">运行中</span>
+        </div>
+        <div class="device-meta">工序3 · 快换头主盘 · 空间孔系精加工</div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span class="text-muted">工序进度</span><span class="text-yellow">63%</span></div>
+          <div class="progress-wrap"><div class="progress-fill yellow" style="width:63%"></div></div>
+        </div>
+        <div class="device-stats">
+          <div><div class="text-muted">主轴转速</div><div class="device-stat-val">5500 rpm</div></div>
+          <div><div class="text-muted">进给速度</div><div class="device-stat-val">350 mm/min</div></div>
+          <div><div class="text-muted">主轴负载</div><div class="device-stat-val">82%</div></div>
+        </div>
+        <div class="device-stats mt-12">
+          <div><div class="text-muted">刀具寿命</div><div class="device-stat-val" style="color:var(--accent-red)">21%</div></div>
+          <div><div class="text-muted" style="color:var(--accent-orange)">温度</div><div class="device-stat-val" style="color:var(--accent-orange)">78°C ⚠</div></div>
+          <div><div class="text-muted">已加工</div><div class="device-stat-val">9件</div></div>
+        </div>
+      </div>
+      <!-- 五轴 #2 -->
+      <div class="device-card maintenance">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">五轴加工中心 #2</div>
+          <span class="chip waiting">保养中</span>
+        </div>
+        <div class="device-meta">定期维护保养 · 预计 16:00 恢复</div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span class="text-muted">保养进度</span><span>40%</span></div>
+          <div class="progress-wrap"><div class="progress-fill yellow" style="width:40%"></div></div>
+        </div>
+        <div class="device-stats">
+          <div><div class="text-muted">上次维护</div><div class="device-stat-val">7天前</div></div>
+          <div><div class="text-muted">累计运行</div><div class="device-stat-val">862h</div></div>
+          <div><div class="text-muted">维护类型</div><div class="device-stat-val">一级保养</div></div>
+        </div>
+      </div>
+      <!-- AGV -->
+      <div class="device-card running">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">AGV复合机器人 #01</div>
+          <span class="chip running">搬运中</span>
+        </div>
+        <div class="device-meta">任务：原料库 → 1号三轴 · 主盘加工块 × 5</div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span class="text-muted">任务进度</span><span class="text-green">60%</span></div>
+          <div class="progress-wrap"><div class="progress-fill cyan" style="width:60%"></div></div>
+        </div>
+        <div class="device-stats">
+          <div><div class="text-muted">速度</div><div class="device-stat-val">1.2 m/s</div></div>
+          <div><div class="text-muted">电量</div><div class="device-stat-val" style="color:var(--accent-green)">87%</div></div>
+          <div><div class="text-muted">今日任务</div><div class="device-stat-val">18次</div></div>
+        </div>
+      </div>
+      <!-- 装配机器人 -->
+      <div class="device-card idle">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="device-name">装配机器人 #1</div>
+          <span class="chip idle">待机</span>
+        </div>
+        <div class="device-meta">等待装配工单 · 上次任务 13:20 完成</div>
+        <div class="device-stats mt-12">
+          <div><div class="text-muted">今日装配</div><div class="device-stat-val">23套</div></div>
+          <div><div class="text-muted">合格率</div><div class="device-stat-val" style="color:var(--accent-green)">100%</div></div>
+          <div><div class="text-muted">力矩精度</div><div class="device-stat-val">±0.1N·m</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="proc-tab2">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">快换头主盘 — 五轴加工参数</div>
+        <table class="data-table">
+          <tr><th>参数</th><th>设定值</th><th>实际值</th><th>偏差</th><th>状态</th></tr>
+          <tr><td>主轴转速</td><td class="mono">5500 rpm</td><td class="mono">5498 rpm</td><td class="mono" style="color:var(--accent-green)">-2</td><td><span class="chip running">正常</span></td></tr>
+          <tr><td>进给速度</td><td class="mono">350 mm/min</td><td class="mono">348 mm/min</td><td class="mono" style="color:var(--accent-green)">-2</td><td><span class="chip running">正常</span></td></tr>
+          <tr><td>切削深度</td><td class="mono">0.3 mm</td><td class="mono">0.3 mm</td><td class="mono">0</td><td><span class="chip running">正常</span></td></tr>
+          <tr><td>冷却液流量</td><td class="mono">8 L/min</td><td class="mono">7.8 L/min</td><td class="mono" style="color:var(--accent-green)">-0.2</td><td><span class="chip running">正常</span></td></tr>
+          <tr><td>主轴温度</td><td class="mono">≤ 70°C</td><td class="mono" style="color:var(--accent-orange)">78°C</td><td class="mono" style="color:var(--accent-red)">+8</td><td><span class="chip error">超限</span></td></tr>
+        </table>
+        <div class="alert-strip warn mt-12">⚠ 主轴温度超出设定阈值，建议降低转速至 4800rpm 或检查冷却系统</div>
+      </div>
+      <div class="card">
+        <div class="section-title">精度要求 — 关键尺寸追踪</div>
+        <table class="data-table">
+          <tr><th>尺寸特征</th><th>名义值</th><th>公差</th><th>实测均值</th><th>CPK</th></tr>
+          <tr><td>φ39 台阶孔</td><td class="mono">39.000</td><td class="mono">±0.01</td><td class="mono" style="color:var(--accent-green)">39.003</td><td class="mono" style="color:var(--accent-green)">1.82</td></tr>
+          <tr><td>φ40 台阶孔</td><td class="mono">40.000</td><td class="mono">±0.01</td><td class="mono">40.001</td><td class="mono" style="color:var(--accent-green)">2.05</td></tr>
+          <tr><td>φ7.2 深度</td><td class="mono">4.500</td><td class="mono">±0.02</td><td class="mono">4.498</td><td class="mono" style="color:var(--accent-green)">1.94</td></tr>
+          <tr><td>120°均布角</td><td class="mono">120.000°</td><td class="mono">±0.05°</td><td class="mono">119.998°</td><td class="mono" style="color:var(--accent-green)">2.10</td></tr>
+          <tr><td>φ5.8孔 Ra</td><td class="mono">Ra1.6</td><td class="mono">—</td><td class="mono" style="color:var(--accent-cyan)">Ra1.4</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="proc-tab3">
+    <div class="card">
+      <div class="flex-end">
+        <button class="btn btn-primary btn-sm">＋ 上传NC程序</button>
+        <button class="btn btn-outline btn-sm">下发至设备</button>
+      </div>
+      <table class="data-table">
+        <tr><th>程序号</th><th>名称</th><th>适用产品</th><th>工序</th><th>版本</th><th>上次修改</th><th>状态</th><th>操作</th></tr>
+        <tr><td class="mono">O1001</td><td>主盘_工序1_粗加工</td><td>快换头主盘</td><td>工序1</td><td>v2.3</td><td>2024-03-10</td><td><span class="chip running">使用中</span></td><td><button class="btn btn-sm btn-outline">查看</button></td></tr>
+        <tr><td class="mono">O1002</td><td>主盘_工序2_侧面</td><td>快换头主盘</td><td>工序2</td><td>v1.8</td><td>2024-03-08</td><td><span class="chip running">使用中</span></td><td><button class="btn btn-sm btn-outline">查看</button></td></tr>
+        <tr><td class="mono">O2001</td><td>主盘_工序3_五轴精加工</td><td>快换头主盘</td><td>工序3</td><td>v3.1</td><td>2024-03-12</td><td><span class="chip running">使用中</span></td><td><button class="btn btn-sm btn-outline">查看</button></td></tr>
+        <tr><td class="mono">O3001</td><td>卡盘_工序1</td><td>卡盘</td><td>工序1</td><td>v1.5</td><td>2024-03-05</td><td><span class="chip done">备用</span></td><td><button class="btn btn-sm btn-outline">查看</button></td></tr>
+        <tr><td class="mono">O4001</td><td>锥头_五轴精加工</td><td>锥头</td><td>工序3</td><td>v2.0</td><td>2024-03-11</td><td><span class="chip done">备用</span></td><td><button class="btn btn-sm btn-outline">查看</button></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: QUALITY ===== -->
+<div class="page" id="page-quality">
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">今日检测件数</div><div class="card-value cyan">58</div></div>
+    <div class="card"><div class="card-title">合格件数</div><div class="card-value green">56</div><div class="card-sub">合格率 96.6%</div></div>
+    <div class="card"><div class="card-title">不合格件数</div><div class="card-value red">2</div><div class="card-sub">返工 1 · 报废 1</div></div>
+    <div class="card"><div class="card-title">检测设备</div><div class="card-value cyan">2</div><div class="card-sub">2D相机 × 1 · 3D相机 × 1</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">近期检测记录</div>
+      <table class="data-table">
+        <tr><th>序列号</th><th>产品类型</th><th>检测时间</th><th>关键尺寸偏差</th><th>结论</th></tr>
+        <tr><td class="mono">MZ-047-010</td><td>快换头主盘</td><td>14:28</td><td class="mono" style="color:var(--accent-green)">MAX +0.007mm</td><td><span class="chip running">合格</span></td></tr>
+        <tr><td class="mono">MZ-047-009</td><td>快换头主盘</td><td>14:15</td><td class="mono" style="color:var(--accent-green)">MAX +0.005mm</td><td><span class="chip running">合格</span></td></tr>
+        <tr><td class="mono">KC-045-020</td><td>卡盘</td><td>14:05</td><td class="mono" style="color:var(--accent-green)">MAX +0.008mm</td><td><span class="chip running">合格</span></td></tr>
+        <tr><td class="mono">ZT-044-003</td><td>锥头</td><td>13:58</td><td class="mono" style="color:var(--accent-red)">圆度 0.021mm</td><td><span class="chip error">超差</span></td></tr>
+        <tr><td class="mono">MF-046-008</td><td>快换头辅盘</td><td>13:45</td><td class="mono" style="color:var(--accent-green)">MAX +0.006mm</td><td><span class="chip running">合格</span></td></tr>
+        <tr><td class="mono">KC-045-019</td><td>卡盘</td><td>13:30</td><td class="mono" style="color:var(--accent-green)">MAX +0.009mm</td><td><span class="chip running">合格</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="section-title">缺陷分类分析（本周）</div>
+      <div style="padding:10px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px">
+          <span>尺寸超差</span><span class="mono" style="color:var(--accent-cyan)">4件 · 50%</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:12px"><div class="progress-fill cyan" style="width:50%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px">
+          <span>形位公差超差</span><span class="mono" style="color:var(--accent-yellow)">2件 · 25%</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:12px"><div class="progress-fill yellow" style="width:25%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px">
+          <span>表面粗糙度不达标</span><span class="mono" style="color:var(--accent-orange)">1件 · 12.5%</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:12px"><div class="progress-fill" style="width:12.5%;background:var(--accent-orange)"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px">
+          <span>孔位偏移</span><span class="mono" style="color:var(--accent-red)">1件 · 12.5%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill red" style="width:12.5%"></div></div>
+      </div>
+      <div class="alert-strip info mt-12">💡 建议：圆度超差集中在锥头五轴精加工，可检查夹具定位精度或调整切削参数</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">装配前质量确认 — 检查点清单</div>
+    <table class="data-table">
+      <tr><th>#</th><th>检查项目</th><th>标准要求</th><th>检测方式</th><th>当前批次状态</th></tr>
+      <tr><td>1</td><td>销钉孔孔径</td><td>φ4.3 +0/-0.015</td><td>3D相机测量</td><td><span class="chip running">✓ 通过</span></td></tr>
+      <tr><td>2</td><td>密封槽尺寸</td><td>深度 2.0±0.05</td><td>3D相机测量</td><td><span class="chip running">✓ 通过</span></td></tr>
+      <tr><td>3</td><td>法兰平面度</td><td>≤ 0.02mm</td><td>3D相机扫描</td><td><span class="chip running">✓ 通过</span></td></tr>
+      <tr><td>4</td><td>滚珠凹槽位置度</td><td>±0.03mm</td><td>3D相机测量</td><td><span class="chip running">✓ 通过</span></td></tr>
+      <tr><td>5</td><td>9芯电路模块安装孔</td><td>位置度 φ0.1</td><td>2D相机视觉</td><td><span class="chip waiting">检测中</span></td></tr>
+      <tr><td>6</td><td>表面粗糙度（配合面）</td><td>Ra ≤ 1.6</td><td>粗糙度仪</td><td><span class="chip idle">待检</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE: LOGISTICS ===== -->
+<div class="page" id="page-logistics">
+  <div class="grid-3" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">AGV在线数量</div><div class="card-value cyan">3</div><div class="card-sub">运行 2 · 充电 1</div></div>
+    <div class="card"><div class="card-title">今日搬运任务</div><div class="card-value green">52</div><div class="card-sub">完成 49 · 进行中 3</div></div>
+    <div class="card"><div class="card-title">仓库库存状态</div><div class="card-value yellow">正常</div><div class="card-sub">主盘毛坯 48件 · 辅盘毛坯 32件</div></div>
+  </div>
+
+  <div class="grid-2-1">
+    <div class="card">
+      <div class="section-title">产线物流地图</div>
+      <div class="agv-map" id="agvMap">
+        <!-- Zones -->
+        <div class="map-zone" style="left:10px;top:20px;width:140px;height:80px">📦 原料库</div>
+        <div class="map-zone" style="left:200px;top:20px;width:160px;height:80px">🔧 数控加工区</div>
+        <div class="map-zone" style="left:420px;top:20px;width:150px;height:80px">🔍 检测装配区</div>
+        <div class="map-zone" style="left:10px;top:170px;width:140px;height:80px">✅ 成品库</div>
+        <div class="map-zone" style="left:200px;top:170px;width:370px;height:80px">🔩 自动装配产线</div>
+        <!-- AGV dots -->
+        <div class="agv-dot" id="agv1" data-name="AGV-01" style="left:170px;top:55px"></div>
+        <div class="agv-dot" id="agv2" data-name="AGV-02" style="left:390px;top:55px;background:var(--accent-cyan);box-shadow:0 0 12px var(--accent-cyan)"></div>
+        <div class="agv-dot" id="agv3" data-name="AGV-03 (充电)" style="left:80px;top:200px;background:var(--text-muted);box-shadow:none;animation:none"></div>
+        <!-- Paths -->
+        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+          <line x1="150" y1="60" x2="200" y2="60" stroke="rgba(0,229,255,0.3)" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="360" y1="60" x2="420" y2="60" stroke="rgba(0,229,255,0.3)" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="495" y1="100" x2="495" y2="170" stroke="rgba(0,229,255,0.2)" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="80" y1="170" x2="80" y2="100" stroke="rgba(0,229,255,0.2)" stroke-width="1.5" stroke-dasharray="4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">AGV任务队列</div>
+      <table class="data-table">
+        <tr><th>AGV</th><th>任务</th><th>状态</th></tr>
+        <tr><td>AGV-01</td><td>原料库→1号三轴<br><span class="text-muted" style="font-size:11px">主盘加工块×5</span></td><td><span class="chip running">执行中</span></td></tr>
+        <tr><td>AGV-02</td><td>检测区→装配产线<br><span class="text-muted" style="font-size:11px">已检卡盘×10</span></td><td><span class="chip running">执行中</span></td></tr>
+        <tr><td>AGV-01</td><td>2号三轴→检测区<br><span class="text-muted" style="font-size:11px">完工锥头×8</span></td><td><span class="chip waiting">等待中</span></td></tr>
+        <tr><td>AGV-03</td><td>充电桩充电</td><td><span class="chip idle">充电中 62%</span></td></tr>
+      </table>
+
+      <div class="section-title mt-12">原料库存</div>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span>主盘加工块</span>
+          <span><span class="text-green mono">48</span> 件</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill green" style="width:80%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span>辅盘加工块</span>
+          <span><span class="text-yellow mono">32</span> 件</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill yellow" style="width:53%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span>卡盘毛坯</span>
+          <span><span class="text-green mono">60</span> 件</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill green" style="width:100%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span>锥头毛坯</span>
+          <span><span class="text-red mono">12</span> 件 ⚠</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill red" style="width:20%"></div></div>
+        <div class="text-muted" style="font-size:11px;margin-top:4px">⚠ 锥头毛坯库存低于安全库存，建议补货</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ASSEMBLY ===== -->
+<div class="page" id="page-assembly">
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">装配工位数</div><div class="card-value cyan">5</div></div>
+    <div class="card"><div class="card-title">今日装配套数</div><div class="card-value green">23</div></div>
+    <div class="card"><div class="card-title">装配合格率</div><div class="card-value green">100%</div></div>
+    <div class="card"><div class="card-title">当前批次</div><div class="card-value yellow">WO-2024-046</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">基础装配 — 8步操作流程</div>
+      <div style="padding:4px 0">
+        <div id="assemblySteps"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">自动装配产线 — 5工位状态</div>
+      <table class="data-table">
+        <tr><th>工位</th><th>功能</th><th>状态</th><th>今日完成</th><th>节拍时间</th></tr>
+        <tr>
+          <td><strong>工位 1</strong></td>
+          <td>卡盘-工具侧法兰装配<br><span class="text-muted" style="font-size:11px">视觉定位+机器人放置</span></td>
+          <td><span class="chip running">运行中</span></td><td>23套</td><td class="mono">28s</td>
+        </tr>
+        <tr>
+          <td><strong>工位 2</strong></td>
+          <td>法兰螺丝紧固<br><span class="text-muted" style="font-size:11px">设定扭矩紧固</span></td>
+          <td><span class="chip running">运行中</span></td><td>23套</td><td class="mono">32s</td>
+        </tr>
+        <tr>
+          <td><strong>工位 3</strong></td>
+          <td>工具侧法兰翻转<br><span class="text-muted" style="font-size:11px">翻转机构</span></td>
+          <td><span class="chip waiting">等待料</span></td><td>22套</td><td class="mono">15s</td>
+        </tr>
+        <tr>
+          <td><strong>工位 4</strong></td>
+          <td>电路模块安装<br><span class="text-muted" style="font-size:11px">9芯模块 工具侧+设备侧</span></td>
+          <td><span class="chip idle">待机</span></td><td>22套</td><td class="mono">45s</td>
+        </tr>
+        <tr>
+          <td><strong>工位 5</strong></td>
+          <td>电路模块螺丝紧固<br><span class="text-muted" style="font-size:11px">最终紧固确认</span></td>
+          <td><span class="chip idle">待机</span></td><td>22套</td><td class="mono">35s</td>
+        </tr>
+      </table>
+      <div class="alert-strip info mt-12">ℹ 工位3等待工位2完成螺丝紧固，预计 30s 后启动翻转</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">装配质量追溯 — 当前批次 WO-2024-046</div>
+    <table class="data-table">
+      <tr><th>序号</th><th>产品SN</th><th>销钉安装</th><th>密封圈</th><th>活塞杆连接</th><th>锥头螺丝扭矩</th><th>滚珠安装</th><th>法兰螺丝</th><th>电路模块</th><th>总判定</th></tr>
+      <tr><td>1</td><td class="mono">KH-046-001</td><td>✅</td><td>✅</td><td>✅</td><td class="mono">5.2N·m ✅</td><td>✅</td><td>✅</td><td>✅</td><td><span class="chip running">合格</span></td></tr>
+      <tr><td>2</td><td class="mono">KH-046-002</td><td>✅</td><td>✅</td><td>✅</td><td class="mono">5.1N·m ✅</td><td>✅</td><td>✅</td><td>✅</td><td><span class="chip running">合格</span></td></tr>
+      <tr><td>3</td><td class="mono">KH-046-003</td><td>✅</td><td>✅</td><td>✅</td><td class="mono">5.3N·m ✅</td><td>✅</td><td>✅</td><td class="text-yellow">检测中</td><td><span class="chip waiting">检测中</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE: DEVICES ===== -->
+<div class="page" id="page-devices">
+  <div class="flex-end">
+    <button class="btn btn-outline">📅 维护计划</button>
+    <button class="btn btn-primary" onclick="showModal('newAlarmModal')">＋ 添加预警规则</button>
+  </div>
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">总设备数</div><div class="card-value cyan">12</div></div>
+    <div class="card"><div class="card-title">运行中</div><div class="card-value green">7</div></div>
+    <div class="card"><div class="card-title">保养/待机</div><div class="card-value yellow">4</div></div>
+    <div class="card"><div class="card-title">故障停机</div><div class="card-value red">1</div></div>
+  </div>
+  <div class="card">
+    <div class="section-title">设备台账</div>
+    <table class="data-table">
+      <tr><th>设备编号</th><th>设备名称</th><th>型号</th><th>状态</th><th>累计运行</th><th>OEE</th><th>下次保养</th><th>负责人</th></tr>
+      <tr><td class="mono">CNC-001</td><td>1号三轴加工中心</td><td>VMC850</td><td><span class="chip running">运行中</span></td><td class="mono">1248h</td><td class="text-green">89%</td><td>3月25日</td><td>张工</td></tr>
+      <tr><td class="mono">CNC-002</td><td>2号三轴加工中心</td><td>VMC850</td><td><span class="chip running">运行中</span></td><td class="mono">986h</td><td class="text-green">85%</td><td>4月02日</td><td>张工</td></tr>
+      <tr><td class="mono">CNC-003</td><td>五轴加工中心 #1</td><td>DMU-65</td><td><span class="chip running">运行中</span></td><td class="mono">862h</td><td class="text-yellow">82%</td><td>3月20日</td><td>李工</td></tr>
+      <tr><td class="mono">CNC-004</td><td>五轴加工中心 #2</td><td>DMU-65</td><td><span class="chip waiting">保养中</span></td><td class="mono">1100h</td><td>—</td><td>保养中</td><td>李工</td></tr>
+      <tr><td class="mono">AGV-001</td><td>AGV复合机器人 #1</td><td>AMR-100</td><td><span class="chip running">运行中</span></td><td class="mono">512h</td><td class="text-green">91%</td><td>4月10日</td><td>王工</td></tr>
+      <tr><td class="mono">AGV-002</td><td>AGV复合机器人 #2</td><td>AMR-100</td><td><span class="chip running">运行中</span></td><td class="mono">503h</td><td class="text-green">90%</td><td>4月10日</td><td>王工</td></tr>
+      <tr><td class="mono">AGV-003</td><td>AGV复合机器人 #3</td><td>AMR-100</td><td><span class="chip idle">充电</span></td><td class="mono">495h</td><td>—</td><td>4月10日</td><td>王工</td></tr>
+      <tr><td class="mono">ROB-001</td><td>装配机器人 #1</td><td>UR10e</td><td><span class="chip idle">待机</span></td><td class="mono">738h</td><td class="text-green">88%</td><td>4月15日</td><td>赵工</td></tr>
+      <tr><td class="mono">CAM-001</td><td>3D检测相机</td><td>Keyence-3D</td><td><span class="chip running">运行中</span></td><td>—</td><td>—</td><td>—</td><td>钱工</td></tr>
+      <tr><td class="mono">WHS-001</td><td>智能仓储系统</td><td>AutoStore</td><td><span class="chip running">运行中</span></td><td>—</td><td class="text-green">95%</td><td>4月20日</td><td>孙工</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== PAGE: REPORTS ===== -->
+<div class="page" id="page-reports">
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="switchTab(this,'rep-tab1')">日报</button>
+    <button class="inner-tab" onclick="switchTab(this,'rep-tab2')">周报</button>
+    <button class="inner-tab" onclick="switchTab(this,'rep-tab3')">课程实训数据</button>
+  </div>
+  <div class="tab-pane active" id="rep-tab1">
+    <div class="grid-4">
+      <div class="card"><div class="card-title">今日计划产量</div><div class="card-value cyan">60</div></div>
+      <div class="card"><div class="card-title">实际产量</div><div class="card-value green">47</div><div class="card-sub">达成率 78.3%</div></div>
+      <div class="card"><div class="card-title">加工总工时</div><div class="card-value yellow">38.5h</div></div>
+      <div class="card"><div class="card-title">质量损失工时</div><div class="card-value red">2.1h</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">各零部件产量</div>
+        <table class="data-table">
+          <tr><th>零部件</th><th>计划</th><th>完成</th><th>合格</th><th>合格率</th></tr>
+          <tr><td>快换头主盘法兰盘</td><td>20</td><td>16</td><td>16</td><td class="text-green">100%</td></tr>
+          <tr><td>快换头辅盘法兰盘</td><td>20</td><td>15</td><td>14</td><td class="text-yellow">93.3%</td></tr>
+          <tr><td>卡盘</td><td>20</td><td>18</td><td>18</td><td class="text-green">100%</td></tr>
+          <tr><td>锥头</td><td>20</td><td>15</td><td>13</td><td class="text-red">86.7%</td></tr>
+          <tr><td><strong>合计</strong></td><td><strong>80</strong></td><td><strong>64</strong></td><td><strong>61</strong></td><td class="text-yellow"><strong>95.3%</strong></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="section-title">设备利用率汇总</div>
+        <div style="padding:6px 0">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>1号三轴加工中心</span><span class="text-green">89%</span></div>
+          <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill green" style="width:89%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>2号三轴加工中心</span><span class="text-green">75%</span></div>
+          <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill green" style="width:75%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>五轴加工中心 #1</span><span class="text-yellow">92%</span></div>
+          <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill yellow" style="width:92%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>装配机器人 #1</span><span>68%</span></div>
+          <div class="progress-wrap" style="margin-bottom:10px"><div class="progress-fill cyan" style="width:68%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>AGV 综合</span><span class="text-green">85%</span></div>
+          <div class="progress-wrap"><div class="progress-fill green" style="width:85%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="rep-tab2">
+    <div class="card">
+      <div class="section-title">本周生产汇总（3月11-15日）</div>
+      <table class="data-table">
+        <tr><th>日期</th><th>产量（件）</th><th>计划达成率</th><th>综合良率</th><th>OEE</th><th>异常次数</th></tr>
+        <tr><td>3月11日（周一）</td><td>58</td><td class="text-green">96.7%</td><td class="text-green">98.2%</td><td class="text-green">86%</td><td>1</td></tr>
+        <tr><td>3月12日（周二）</td><td>62</td><td class="text-green">103.3%</td><td class="text-green">97.8%</td><td class="text-green">89%</td><td>0</td></tr>
+        <tr><td>3月13日（周三）</td><td>54</td><td class="text-yellow">90.0%</td><td class="text-yellow">95.4%</td><td class="text-yellow">82%</td><td>3</td></tr>
+        <tr><td>3月14日（周四）</td><td>60</td><td class="text-green">100%</td><td class="text-green">97.1%</td><td class="text-green">85%</td><td>1</td></tr>
+        <tr><td>3月15日（周五 至今）</td><td>47</td><td class="text-yellow">78.3%</td><td class="text-yellow">96.6%</td><td class="text-yellow">82.4%</td><td>2</td></tr>
+        <tr><td><strong>本周合计/均值</strong></td><td><strong>281</strong></td><td class="text-green"><strong>93.7%</strong></td><td class="text-green"><strong>97.0%</strong></td><td class="text-green"><strong>84.9%</strong></td><td><strong>7</strong></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="rep-tab3">
+    <div class="alert-strip info">📚 教学实训数据模块 — 记录学生操作数据，用于过程考核评分</div>
+    <div class="card">
+      <div class="section-title">学生实训操作记录（当前班次）</div>
+      <table class="data-table">
+        <tr><th>学号</th><th>姓名</th><th>项目组</th><th>完成工单</th><th>操作合格率</th><th>工艺参数准确率</th><th>装配错误次数</th><th>实训得分</th></tr>
+        <tr><td>2401001</td><td>张同学</td><td>A组</td><td>3</td><td class="text-green">95%</td><td class="text-green">92%</td><td>0</td><td class="text-green mono">88</td></tr>
+        <tr><td>2401002</td><td>李同学</td><td>A组</td><td>3</td><td class="text-green">98%</td><td class="text-green">95%</td><td>0</td><td class="text-green mono">93</td></tr>
+        <tr><td>2401003</td><td>王同学</td><td>B组</td><td>2</td><td class="text-yellow">82%</td><td class="text-yellow">78%</td><td>1</td><td class="text-yellow mono">75</td></tr>
+        <tr><td>2401004</td><td>赵同学</td><td>B组</td><td>3</td><td class="text-green">90%</td><td class="text-green">88%</td><td>0</td><td class="text-green mono">85</td></tr>
+        <tr><td>2401005</td><td>刘同学</td><td>C组</td><td>1</td><td class="text-red">65%</td><td class="text-red">60%</td><td>3</td><td class="text-red mono">58</td></tr>
+      </table>
+      <div class="flex-row mt-12">
+        <button class="btn btn-outline btn-sm">📥 导出考核报告</button>
+        <button class="btn btn-outline btn-sm">📊 班级汇总</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<!-- Modal: New Work Order -->
+<div class="modal-overlay" id="newOrderModal">
+  <div class="modal">
+    <div class="modal-title">➕ 新建生产工单</div>
+    <div class="form-row-2">
+      <div class="form-row"><label class="form-label">产品类型</label>
+        <select class="form-select"><option>快换头主盘法兰盘</option><option>快换头辅盘法兰盘</option><option>卡盘</option><option>锥头</option></select></div>
+      <div class="form-row"><label class="form-label">计划数量</label>
+        <input class="form-input" type="number" value="10" min="1"></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row"><label class="form-label">优先级</label>
+        <select class="form-select"><option>正常</option><option>较高</option><option>紧急</option></select></div>
+      <div class="form-row"><label class="form-label">计划完工时间</label>
+        <input class="form-input" type="time" value="18:00"></div>
+    </div>
+    <div class="form-row"><label class="form-label">指派加工设备</label>
+      <select class="form-select"><option>自动分配</option><option>1号三轴加工中心</option><option>2号三轴加工中心</option><option>五轴加工中心 #1</option></select></div>
+    <div class="form-row"><label class="form-label">备注</label>
+      <input class="form-input" placeholder="订单来源、特殊要求等..."></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('newOrderModal')">取消</button>
+      <button class="btn btn-primary" onclick="submitOrder()">✓ 创建工单</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Work order detail -->
+<div class="modal-overlay" id="workorderDetailModal">
+  <div class="modal" style="min-width:540px">
+    <div class="modal-title">📋 工单详情 — WO-2024-047</div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div><span class="text-muted">产品：</span>快换头主盘法兰盘</div>
+      <div><span class="text-muted">数量：</span>10 件</div>
+      <div><span class="text-muted">状态：</span><span class="chip running">加工中</span></div>
+      <div><span class="text-muted">优先级：</span><span class="chip error">紧急</span></div>
+      <div><span class="text-muted">当前工序：</span>五轴精加工（工序3）</div>
+      <div><span class="text-muted">预计完工：</span>15:30</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="text-muted" style="font-size:12px;margin-bottom:6px">整体进度</div>
+      <div class="progress-wrap"><div class="progress-fill yellow" style="width:63%"></div></div>
+      <div style="font-size:12px;text-align:right;color:var(--accent-yellow);margin-top:4px">63%</div>
+    </div>
+    <table class="data-table">
+      <tr><th>工序</th><th>设备</th><th>状态</th><th>完成件数</th></tr>
+      <tr><td>工序1 粗加工</td><td>1号三轴</td><td><span class="chip done">已完成</span></td><td>10/10</td></tr>
+      <tr><td>工序2 侧面加工</td><td>2号三轴</td><td><span class="chip done">已完成</span></td><td>10/10</td></tr>
+      <tr><td>工序3 五轴精加工</td><td>五轴 #1</td><td><span class="chip running">进行中</span></td><td>6/10</td></tr>
+    </table>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('workorderDetailModal')">关闭</button>
+      <button class="btn btn-danger btn-sm">暂停工单</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Alarm rule -->
+<div class="modal-overlay" id="newAlarmModal">
+  <div class="modal">
+    <div class="modal-title">🔔 添加设备预警规则</div>
+    <div class="form-row"><label class="form-label">监控设备</label>
+      <select class="form-select"><option>五轴加工中心 #1</option><option>五轴加工中心 #2</option><option>1号三轴加工中心</option></select></div>
+    <div class="form-row"><label class="form-label">监控参数</label>
+      <select class="form-select"><option>主轴温度</option><option>主轴转速</option><option>主轴负载</option><option>刀具磨损</option></select></div>
+    <div class="form-row-2">
+      <div class="form-row"><label class="form-label">预警阈值</label>
+        <input class="form-input" placeholder="如: 70" type="number"></div>
+      <div class="form-row"><label class="form-label">单位</label>
+        <input class="form-input" value="°C"></div>
+    </div>
+    <div class="form-row"><label class="form-label">预警动作</label>
+      <select class="form-select"><option>发送系统通知</option><option>自动降速</option><option>暂停设备</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideModal('newAlarmModal')">取消</button>
+      <button class="btn btn-primary" onclick="hideModal('newAlarmModal');alert('✅ 预警规则已添加')">✓ 保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('zh-CN', {hour12: false});
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Page navigation
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// Inner tabs
+function switchTab(btn, tabId) {
+  const parent = btn.closest('.page');
+  parent.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  parent.querySelector('#' + tabId).classList.add('active');
+}
+
+// Modals
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('show'); });
+});
+
+function showWorkorderDetail() { showModal('workorderDetailModal'); }
+
+function submitOrder() {
+  hideModal('newOrderModal');
+  // Add log entry
+  const list = document.getElementById('dashLog');
+  const li = document.createElement('li');
+  li.className = 'log-item';
+  li.innerHTML = `<span class="log-time">${new Date().toLocaleTimeString('zh-CN',{hour12:false})}</span><span class="log-badge ok">OK</span><span>新工单已创建并排入生产队列</span>`;
+  list.insertBefore(li, list.firstChild);
+}
+
+// Assembly steps
+const assemblyStepsData = [
+  { icon: '🔍', text: '2D/3D相机对快换盘、卡盘、锥头进行全面检测，确认合格', status: 'done' },
+  { icon: '🔨', text: '用橡胶锤将销钉缓慢平稳锤入快换头销钉孔，避免损伤孔壁', status: 'done' },
+  { icon: '⭕', text: '将四个端面密封圈准确放入快换头底部密封槽', status: 'done' },
+  { icon: '🔧', text: '把快换头平稳放置于带活塞杆的缸体上，确保贴合到位', status: 'active' },
+  { icon: '🔩', text: '为活塞杆安装锥头，按规定扭矩紧固螺丝', status: 'pending' },
+  { icon: '⚪', text: '抬起法兰盘，将四颗滚珠依次放入对应凹槽，保证位置准确', status: 'pending' },
+  { icon: '🔩', text: '安装并紧固四颗固定法兰盘的螺丝，完成基础装配', status: 'pending' },
+  { icon: '✅', text: '2D/3D相机对装配好的主盘法兰进行全面检测，确认合格', status: 'pending' },
+];
+
+const container = document.getElementById('assemblySteps');
+assemblyStepsData.forEach((step, i) => {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid rgba(0,229,255,0.06)';
+  const numColor = step.status === 'done' ? 'var(--accent-green)' : step.status === 'active' ? 'var(--accent-yellow)' : 'var(--text-muted)';
+  const textColor = step.status === 'pending' ? 'var(--text-muted)' : 'var(--text-primary)';
+  div.innerHTML = `
+    <div style="min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(0,229,255,0.06);border:1px solid ${numColor};color:${numColor};font-weight:700">${i+1}</div>
+    <div style="display:flex;align-items:center;gap:8px;flex:1">
+      <span style="font-size:16px">${step.icon}</span>
+      <span style="font-size:13px;color:${textColor}">${step.text}</span>
+      ${step.status === 'done' ? '<span style="margin-left:auto;color:var(--accent-green);font-size:12px">✓ 完成</span>' : ''}
+      ${step.status === 'active' ? '<span style="margin-left:auto;color:var(--accent-yellow);font-size:12px;animation:pulse 1.5s infinite">● 进行中</span>' : ''}
+    </div>`;
+  container.appendChild(div);
+});
+
+// Animate AGV position
+function moveAGV() {
+  const agv1 = document.getElementById('agv1');
+  const positions = [
+    {left:'170px', top:'55px'},
+    {left:'240px', top:'55px'},
+    {left:'280px', top:'55px'},
+    {left:'170px', top:'55px'},
+  ];
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % positions.length;
+    agv1.style.left = positions[idx].left;
+    agv1.style.top = positions[idx].top;
+  }, 3000);
+}
+moveAGV();
+
+// Simulate live data fluctuation
+setInterval(() => {
+  // Randomly update a reading
+  const readings = document.querySelectorAll('.device-stat-val');
+  if (readings.length > 0) {
+    // just visual pulse on one element
+    const r = readings[Math.floor(Math.random() * readings.length)];
+    r.style.opacity = '0.5';
+    setTimeout(() => r.style.opacity = '1', 300);
+  }
+}, 2500);
+</script>
+</body>
+</html>
