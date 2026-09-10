@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重庆工业职业技术大学·MES教学·数字化过程案例｜学生运动会数字化管理系统</title>
+<style>
+:root{--blue:#1769e0;--nav:#102a56;--bg:#f4f7fb;--card:#fff;--line:#d9e2ef;--txt:#1f2937;--muted:#667085;--green:#16a34a;--red:#dc2626;--orange:#f59e0b;--purple:#7c3aed}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Microsoft YaHei,Arial,sans-serif;color:var(--txt)}.app{display:flex;min-height:100vh}.side{width:250px;background:linear-gradient(180deg,#0b2046,#123b73);color:white;padding:22px 15px;position:fixed;inset:0 auto 0 0}.brand{display:flex;gap:12px;align-items:center;margin-bottom:25px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#60a5fa,#34d399);display:grid;place-items:center;font-weight:900}.brand h1{font-size:18px;line-height:1.25;margin:0}.brand p{margin:3px 0 0;color:#cbdaf0;font-size:12px}.nav button{width:100%;border:0;background:transparent;color:#dbeafe;padding:12px;border-radius:12px;text-align:left;cursor:pointer;font-size:14px;margin:3px 0}.nav button.active,.nav button:hover{background:rgba(255,255,255,.13);color:#fff}.main{margin-left:250px;flex:1;padding:22px}.top{height:62px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(20,50,90,.08);display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:17px}.top h2{font-size:22px;margin:0}.user{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}.avatar{width:36px;height:36px;border-radius:50%;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;font-weight:800}.grid{display:grid;gap:15px}.cards{grid-template-columns:repeat(4,1fr)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(20,50,90,.08);padding:17px}.metric{display:flex;justify-content:space-between;align-items:center}.metric .n{font-size:30px;font-weight:900;margin-top:8px}.muted{color:var(--muted);font-size:13px}.badge{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.blue{background:#e8f1ff;color:#1769e0}.green{background:#dcfce7;color:#15803d}.orange{background:#fef3c7;color:#b45309}.red{background:#fee2e2;color:#b91c1c}.purple{background:#ede9fe;color:#6d28d9}.layout2{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.btn{border:0;border-radius:10px;padding:9px 12px;background:#eef4ff;color:#174ea6;font-weight:700;cursor:pointer}.btn.primary{background:var(--blue);color:white}.btn.ok{background:var(--green);color:white}.btn.warn{background:#fff7ed;color:#c2410c}.btn.danger{background:#fee2e2;color:#b91c1c}.btn.gray{background:#f3f4f6;color:#374151}input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:inherit;min-height:38px}.search{min-width:260px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:white}.tbl{border-collapse:collapse;width:100%;font-size:13px}.tbl th{position:sticky;top:0;background:#f1f6ff;padding:10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.tbl td{padding:8px;border-bottom:1px solid #edf2f7;white-space:nowrap}.tbl tr:hover{background:#fbfdff}.tbl td[contenteditable=true]:focus{outline:2px solid #93c5fd;border-radius:5px}.timeline{display:grid;gap:10px}.event{border-left:5px solid var(--blue);background:#f8fbff;border:1px solid var(--line);border-radius:12px;padding:12px}.event h4{margin:0 0 6px}.event p{margin:4px 0;color:var(--muted);font-size:13px}.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.col{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:280px}.col h3{margin:0 0 10px;font-size:15px}.task{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.task p{margin:5px 0;color:var(--muted);font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.modal{display:none;position:fixed;inset:0;background:rgba(7,18,38,.48);align-items:center;justify-content:center;z-index:9}.modal.show{display:flex}.panel{background:white;width:min(900px,92vw);max-height:86vh;overflow:auto;border-radius:18px}.panel-h{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line)}.panel-b{padding:18px}.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.toast{display:none;position:fixed;right:22px;bottom:22px;background:#0f172a;color:white;border-radius:12px;padding:12px 16px}.toast.show{display:block}.chart{height:230px;border:1px solid var(--line);border-radius:14px;background:#fbfdff;display:flex;align-items:flex-end;gap:18px;padding:18px}.bar{flex:1;min-width:30px;background:linear-gradient(180deg,#60a5fa,#1769e0);border-radius:10px 10px 0 0;position:relative}.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;margin-bottom:4px}.bar label{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);margin-top:6px;white-space:nowrap}@media(max-width:1000px){.side{position:static;width:auto}.main{margin:0}.app{display:block}.cards,.layout2,.kanban,.form{grid-template-columns:1fr}}
+
+/* 科技感业务系统视觉增强 */
+:root{--blue:#2f7cff;--nav:#071528;--bg:#07111f;--card:rgba(13,27,49,.82);--line:rgba(83,151,255,.24);--txt:#e8f1ff;--muted:#8ea8cc;--green:#16e0a0;--red:#ff5c7a;--orange:#ffb020;--purple:#9b7cff;--cyan:#22d3ee}
+body{background:radial-gradient(circle at 10% 0%,rgba(47,124,255,.22),transparent 28%),radial-gradient(circle at 85% 12%,rgba(34,211,238,.16),transparent 30%),linear-gradient(135deg,#050b16,#07111f 42%,#0b1830);color:var(--txt)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 78%)}
+.side{background:linear-gradient(180deg,rgba(7,21,40,.98),rgba(8,34,68,.96));border-right:1px solid rgba(83,151,255,.22);box-shadow:14px 0 40px rgba(0,0,0,.28)}
+.brand{align-items:flex-start;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid rgba(148,163,184,.18)}
+.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#2f7cff,#22d3ee 58%,#16e0a0);box-shadow:0 0 24px rgba(34,211,238,.45), inset 0 0 18px rgba(255,255,255,.22);font-size:13px;letter-spacing:.4px;color:#031224}
+.brand h1{font-size:18px;line-height:1.25;margin:6px 0 0;color:#fff;text-shadow:0 0 16px rgba(34,211,238,.35)}
+.brand p.brand-kicker{margin:0;color:#9bd7ff;font-size:11px;line-height:1.45;letter-spacing:.2px}
+.nav button{color:#b7d5ff;border:1px solid transparent;position:relative;overflow:hidden}.nav button.active,.nav button:hover{background:linear-gradient(90deg,rgba(47,124,255,.22),rgba(34,211,238,.10));border-color:rgba(83,151,255,.28);box-shadow:inset 3px 0 0 #22d3ee;color:#fff}
+.main{background:transparent}.top{background:rgba(13,27,49,.76);border:1px solid rgba(83,151,255,.24);box-shadow:0 18px 42px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px)}.top h2{color:#fff}.avatar{background:linear-gradient(135deg,#2f7cff,#22d3ee);color:#061427;box-shadow:0 0 20px rgba(34,211,238,.32)}
+.card{background:rgba(13,27,49,.78);border:1px solid rgba(83,151,255,.24);box-shadow:0 18px 42px rgba(0,0,0,.23), inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:blur(12px)}.card h3{color:#f8fbff}.muted{color:var(--muted)}
+.metric{background:linear-gradient(145deg,rgba(47,124,255,.10),rgba(13,27,49,.74))}.metric .n{color:#fff;text-shadow:0 0 18px rgba(34,211,238,.32)}
+.badge{border:1px solid rgba(255,255,255,.12)}.blue{background:rgba(47,124,255,.16);color:#8ec5ff}.green{background:rgba(22,224,160,.14);color:#72f0c7}.orange{background:rgba(255,176,32,.14);color:#ffd28a}.red{background:rgba(255,92,122,.14);color:#ff9caf}.purple{background:rgba(155,124,255,.15);color:#c4b5ff}
+.btn{background:rgba(47,124,255,.13);color:#9bd7ff;border:1px solid rgba(83,151,255,.26)}.btn:hover{box-shadow:0 0 18px rgba(34,211,238,.18)}.btn.primary{background:linear-gradient(135deg,#2f7cff,#22d3ee);color:#031224}.btn.ok{background:linear-gradient(135deg,#10b981,#16e0a0);color:#031224}.btn.warn{background:rgba(255,176,32,.14);color:#ffd28a}.btn.danger{background:rgba(255,92,122,.14);color:#ff9caf}.btn.gray{background:rgba(148,163,184,.14);color:#d7e6ff}
+input,select,textarea{background:rgba(5,11,22,.72);border-color:rgba(83,151,255,.24);color:#e8f1ff}input::placeholder,textarea::placeholder{color:#7891b2}.table-wrap{background:rgba(5,11,22,.62);border-color:rgba(83,151,255,.24)}.tbl th{background:rgba(16,42,86,.92);color:#dbeafe;border-bottom-color:rgba(83,151,255,.24)}.tbl td{border-bottom-color:rgba(83,151,255,.13);color:#e8f1ff}.tbl tr:hover{background:rgba(47,124,255,.08)}.tbl td[contenteditable=true]:focus{outline:2px solid #22d3ee;background:rgba(34,211,238,.08)}
+.event,.col{background:rgba(8,20,38,.68);border-color:rgba(83,151,255,.24)}.event{border-left-color:#22d3ee}.task{background:rgba(13,27,49,.82);border-color:rgba(83,151,255,.22)}.chart{background:rgba(5,11,22,.52);border-color:rgba(83,151,255,.24)}.bar{background:linear-gradient(180deg,#22d3ee,#2f7cff);box-shadow:0 0 20px rgba(34,211,238,.25)}
+.modal{background:rgba(1,7,18,.72);backdrop-filter:blur(7px)}.panel{background:#0b1830;border:1px solid rgba(83,151,255,.28);color:#e8f1ff}.panel-h{border-bottom-color:rgba(83,151,255,.2)}.toast{background:#071528;border:1px solid rgba(34,211,238,.35);box-shadow:0 0 30px rgba(34,211,238,.20)}
+</style></head><body><div class="app"><aside class="side"><div class="brand"><div class="logo">MES</div><div><p class="brand-kicker">重庆工业职业技术大学·MES教学·数字化过程案例</p><h1>学生运动会数字化管理系统</h1></div></div><div class="nav" id="nav"></div></aside><main class="main"><div class="top"><h2 id="title"></h2><div class="user"><span id="today"></span><div class="avatar">管</div><span>数字化运营管理员</span></div></div><div id="page"></div></main></div><div class="modal" id="modal"><div class="panel"><div class="panel-h"><b id="mt"></b><button class="btn gray" onclick="closeM()">关闭</button></div><div class="panel-b" id="mb"></div></div></div><div class="toast" id="toast"></div>
+<script>
+// ==================== 核心：单一数据源设计 ====================
+// 主表：people(人员), venues(场地), events(项目) - 只有这里存储名称
+// 关联表：regs, schedules, tasks, results, notices - 只存储ID，展示时实时从主表获取
+
+const KEY = 'sports_single_source_v5';
+
+// 表结构定义（字段索引固定）
+const schema = {
+  people:   { t:'人员资源', c:['人员ID','姓名','组织/班级','角色','性别','联系方式','能力标签','证件/学号','健康状态','可用状态','备注'] },
+  venues:   { t:'场地设施', c:['资源ID','资源名称','资源类型','位置','规格/容量','责任人ID','状态','开放时间','备注'] },
+  events:   { t:'比赛项目', c:['项目ID','项目名称','项目类别','组别','人数限制','成绩单位','计分规则','默认场地类型','安全要求','备注'] },
+  regs:     { t:'报名分组', c:['报名ID','项目ID','人员ID','组别','道次/顺序','报名状态','备注'] },
+  schedules:{ t:'赛程排产', c:['赛程ID','项目ID','日期','开始时间','结束时间','场地ID','主裁判ID','状态','备注'] },
+  tasks:    { t:'任务派单', c:['任务ID','赛程ID','任务类型','任务内容','负责人ID','协同人员ID','计划时间','任务状态','完成时间','异常说明'] },
+  results:  { t:'成绩记录', c:['成绩ID','赛程ID','人员ID','成绩','单位','排名','审核状态','备注'] },
+  notices:  { t:'通知调度', c:['通知ID','通知对象ID','对象角色','关联赛程ID','通知内容','发送时间','确认状态','确认时间','备注'] }
+};
+
+// 示例数据（关联表只存ID，不存冗余名称）
+const sampleData = {
+  people: [ 
+    ['P001','张明','机械2301','运动员','男','13800000001','短跑','20230101','正常','可用','100米'],
+    ['P002','李娜','机械2302','运动员','女','13800000002','跳远','20230206','正常','可用',''],
+    ['P003','王老师','机械工程学院','主裁判','男','13900000003','田径裁判','T001','正常','可用',''],
+    ['P004','陈浩','学生会','志愿者','男','13700000004','检录/引导','S001','正常','可用',''],
+    ['P005','赵敏','机械2301','记录员','女','13600000005','成绩录入','20230119','正常','可用',''] 
+  ],
+  venues: [ 
+    ['V001','主田径场','场地','东区操场','8道400米','P003','可用','08:00-18:00',''],
+    ['V002','跳远沙坑','场地','操场西侧','2组沙坑','P003','可用','08:00-18:00','赛前平整'],
+    ['V003','电子计时器A','设备','器材室','0.01s','P004','可用','全天',''],
+    ['V004','发令器套装','设备','器材室','发令+扩音','P004','可用','全天',''] 
+  ],
+  events: [ 
+    ['E001','男子100米','径赛','男子组','每组8人','秒','用时短者优先','跑道','赛前热身',''],
+    ['E002','女子跳远','田赛','女子组','每组12人','米','距离远者优先','沙坑','检查起跳板',''],
+    ['E003','班级4×100米接力','径赛','混合组','每队4人','秒','用时短者优先','跑道','交接区安全',''] 
+  ],
+  regs: [ 
+    ['R001','E001','P001','第一组','3道','已确认',''],
+    ['R002','E002','P002','第一组','第5位','已确认',''] 
+  ],
+  schedules: [ 
+    ['S001','E001','2026-05-12','09:00','09:30','V001','P003','待开始',''],
+    ['S002','E002','2026-05-12','10:00','11:00','V002','P003','待开始',''],
+    ['S003','E003','2026-05-12','15:00','15:40','V001','P003','待开始',''] 
+  ],
+  tasks: [ 
+    ['T001','S001','检录','男子100米第一组选手到检录区','P004','P005','08:40','待执行','',''],
+    ['T002','S001','计时','电子计时器测试','P005','P004','08:50','待执行','',''],
+    ['T003','S002','器材','整理沙坑、检查皮尺和标志旗','P004','P002','09:40','进行中','',''],
+    ['T004','S003','通知','接力队伍提前20分钟到场','P004','','14:35','待执行','',''] 
+  ],
+  results: [ 
+    ['G001','S001','P001','12.38','秒','1','待审核',''] 
+  ],
+  notices: [ 
+    ['N001','P001','运动员','S001','请于08:40到检录区参加男子100米检录','2026-05-12 08:20','已确认','2026-05-12 08:25',''],
+    ['N002','P003','主裁判','S001','男子100米09:00开始，请提前到场','2026-05-12 08:10','已确认','2026-05-12 08:15',''] 
+  ]
+};
+
+let db = {};
+
+// ==================== 核心关联查询函数（单一来源） ====================
+function getPersonName(pid) {
+  if (!pid) return '-';
+  const p = db.people?.find(p => p[0] === pid);
+  return p ? p[1] : pid;
+}
+function getPersonClass(pid) {
+  if (!pid) return '-';
+  const p = db.people?.find(p => p[0] === pid);
+  return p ? p[2] : '-';
+}
+function getVenueName(vid) {
+  if (!vid) return '-';
+  const v = db.venues?.find(v => v[0] === vid);
+  return v ? v[1] : vid;
+}
+function getEventName(eid) {
+  if (!eid) return '-';
+  const e = db.events?.find(e => e[0] === eid);
+  return e ? e[1] : eid;
+}
+function getScheduleById(sid) {
+  return db.schedules?.find(s => s[0] === sid);
+}
+
+// 加载数据
+function load() {
+  try {
+    const stored = localStorage.getItem(KEY);
+    if (stored) {
+      db = JSON.parse(stored);
+    } else {
+      db = JSON.parse(JSON.stringify(sampleData));
+    }
+  } catch(e) {
+    db = JSON.parse(JSON.stringify(sampleData));
+  }
+  return db;
+}
+
+function save(msg = '已保存') {
+  localStorage.setItem(KEY, JSON.stringify(db));
+  toast(msg);
+}
+
+function toast(m) {
+  let t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+const nav = [['dash','运营看板'],['schedule','赛程调度'],['execute','任务执行'],['result','成绩管理'],['data','数据表管理'],['io','导入导出'],['set','系统设置']];
+let cur = 'dash', activeTable = 'people';
+
+function init() {
+  load();
+  document.getElementById('today').textContent = new Date().toLocaleDateString('zh-CN');
+  document.getElementById('nav').innerHTML = nav.map(x => `<button id="n_${x[0]}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
+  go('dash');
+}
+
+function go(p) {
+  cur = p;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('n_' + p)?.classList.add('active');
+  document.getElementById('title').textContent = nav.find(x => x[0] == p)[1];
+  render();
+}
+
+function badge(s) {
+  let c = 'blue';
+  if (['可用','已完成','已审核','已确认'].includes(s)) c = 'green';
+  if (['待开始','待执行','进行中','待审核'].includes(s)) c = 'orange';
+  if (['异常','不可用','取消','未确认'].includes(s)) c = 'red';
+  return `<span class="badge ${c}">${s || '-'}</span>`;
+}
+
+function render() {
+  let p = document.getElementById('page');
+  if (cur == 'dash') p.innerHTML = dash();
+  else if (cur == 'schedule') p.innerHTML = schedule();
+  else if (cur == 'execute') p.innerHTML = execute();
+  else if (cur == 'result') p.innerHTML = result();
+  else if (cur == 'data') p.innerHTML = data();
+  else if (cur == 'io') p.innerHTML = io();
+  else if (cur == 'set') p.innerHTML = setPage();
+}
+
+// 看板 - 所有展示都通过关联函数实时获取
+function dash() {
+  let done = db.tasks?.filter(x => x[7] == '已完成').length || 0;
+  let pending = (db.tasks?.length || 0) - done;
+  let audit = db.results?.filter(x => x[6] == '待审核').length || 0;
+  
+  let schedulesHtml = (db.schedules || []).map(sch => {
+    let eventName = getEventName(sch[1]);
+    let venueName = getVenueName(sch[5]);
+    let refereeName = getPersonName(sch[6]);
+    return `<div class="event"><h4>${sch[2]} ${sch[3]}-${sch[4]}　${eventName} ${badge(sch[7])}</h4><p>场地：${venueName}　主裁判：${refereeName}</p><p>备注：${sch[8] || '无'}</p></div>`;
+  }).join('');
+  
+  return `<div class="grid cards">
+    <div class="card metric"><div><div class="muted">人员资源</div><div class="n">${db.people?.length || 0}</div></div><span class="badge blue">人员</span></div>
+    <div class="card metric"><div><div class="muted">场地设施</div><div class="n">${db.venues?.length || 0}</div></div><span class="badge green">资源</span></div>
+    <div class="card metric"><div><div class="muted">比赛项目</div><div class="n">${db.events?.length || 0}</div></div><span class="badge purple">项目</span></div>
+    <div class="card metric"><div><div class="muted">赛程安排</div><div class="n">${db.schedules?.length || 0}</div></div><span class="badge orange">赛程</span></div>
+  </div>
+  <div class="layout2" style="margin-top:15px">
+    <div class="card"><h3>赛程总览</h3><div class="timeline">${schedulesHtml || '<p class="muted">暂无赛程</p>'}</div></div>
+    <div class="card"><h3>执行状态</h3><div class="chart">
+      <div class="bar" style="height:${Math.max(10, Math.min(180, done * 50))}px"><span>${done}</span><label>已完成</label></div>
+      <div class="bar" style="height:${Math.max(10, Math.min(180, pending * 50))}px"><span>${pending}</span><label>待处理</label></div>
+      <div class="bar" style="height:${Math.max(10, Math.min(180, audit * 50))}px"><span>${audit}</span><label>待审核</label></div>
+    </div><p class="muted">⭐ 单一数据源设计：修改人员/项目/场地后，所有关联数据自动同步，无需多处修改。</p></div>
+  </div>`;
+}
+
+function schedule() {
+  return `<div class="card"><div class="toolbar"><button class="btn primary" onclick="addForm('schedules')">新增赛程</button><button class="btn" onclick="activeTable='venues';go('data')">维护场地</button><input class="search" placeholder="搜索赛程" oninput="filter(this,'tb_s')"></div>${renderTable('schedules', 'tb_s', false)}</div>`;
+}
+
+function execute() {
+  let statuses = ['待执行', '进行中', '已完成', '异常'];
+  let kanbanHtml = statuses.map(g => `<div class="col"><h3>${g}</h3>${(db.tasks || []).filter(r => r[7] == g).map(r => {
+    let personName = getPersonName(r[4]);
+    return `<div class="task"><b>${r[2]}｜${r[3]}</b><p>负责人：${personName}　计划：${r[6]}</p><p>赛程：${r[1]}</p><button class="btn" onclick="taskStatus('${r[0]}','进行中')">开始</button> <button class="btn ok" onclick="taskStatus('${r[0]}','已完成')">完成</button> <button class="btn danger" onclick="taskStatus('${r[0]}','异常')">异常</button></div>`;
+  }).join('') || '<p class="muted">暂无任务</p>'}</div>`).join('');
+  return `<div class="kanban">${kanbanHtml}</div><div class="card" style="margin-top:15px"><h3>任务明细</h3>${renderTable('tasks', 'tb_t', false)}</div>`;
+}
+
+function taskStatus(id, s) {
+  let r = db.tasks?.find(x => x[0] == id);
+  if (r) { r[7] = s; if (s == '已完成') r[8] = new Date().toLocaleString('zh-CN'); save(); render(); }
+}
+
+function result() {
+  return `<div class="card"><div class="toolbar"><button class="btn primary" onclick="addForm('results')">录入成绩</button><button class="btn ok" onclick="rank()">按项目自动排名</button><input class="search" placeholder="搜索" oninput="filter(this,'tb_r')"></div>${renderTable('results', 'tb_r', false)}</div>`;
+}
+
+function rank() {
+  if (!db.results) return;
+  let groups = {};
+  db.results.forEach(r => {
+    let eventName = getEventName(getScheduleById(r[1])?.[1]);
+    if (!groups[eventName]) groups[eventName] = [];
+    groups[eventName].push(r);
+  });
+  for (let g in groups) {
+    groups[g].sort((a, b) => parseFloat(a[3]) - parseFloat(b[3])).forEach((r, i) => r[5] = i + 1);
+  }
+  save(); render();
+}
+
+function data() {
+  return `<div class="card"><h3>业务数据表管理</h3><p class="muted">⭐ 修改人员/项目/场地后，所有关联表自动同步。其他表只存储ID，展示时实时关联。</p>
+  <div class="tabs">${Object.keys(schema).map(k => `<button class="btn ${activeTable == k ? 'primary' : ''}" onclick="activeTable='${k}';render()">${schema[k].t}</button>`).join('')}</div>${panel(activeTable)}</div>`;
+}
+
+function panel(k) {
+  return `<h3>${schema[k].t}</h3><div class="toolbar"><button class="btn primary" onclick="addForm('${k}')">新增</button><button class="btn" onclick="pasteForm('${k}')">Excel粘贴导入</button><button class="btn" onclick="csv('${k}')">导出CSV</button><button class="btn gray" onclick="save()">保存修改</button><input class="search" placeholder="搜索本表" oninput="filter(this,'tb_${k}')"></div>${renderTable(k, 'tb_' + k, true)}`;
+}
+
+// 核心表格渲染 - 实时从主表获取关联名称
+function renderTable(k, id, edit) {
+  if (!db[k] || !schema[k]) return '<div class="muted">数据表不存在</div>';
+  let cols = schema[k].c;
+  let rows = db[k] || [];
+  
+  let tbody = rows.map((r, i) => {
+    // 根据表类型动态生成显示内容（实时查询，不存储冗余）
+    let displayRow = [...r];
+    
+    if (k === 'regs') {
+      displayRow[1] = getEventName(r[1]);  // 项目ID -> 项目名称
+      displayRow[2] = getPersonName(r[2]); // 人员ID -> 姓名
+    }
+    if (k === 'schedules') {
+      displayRow[1] = getEventName(r[1]);  // 项目ID -> 项目名称
+      displayRow[5] = getVenueName(r[5]);  // 场地ID -> 场地名称
+      displayRow[6] = getPersonName(r[6]); // 主裁判ID -> 姓名
+    }
+    if (k === 'tasks') {
+      displayRow[4] = getPersonName(r[4]); // 负责人ID -> 姓名
+      displayRow[5] = r[5] ? getPersonName(r[5]) : ''; // 协同人员ID -> 姓名
+    }
+    if (k === 'results') {
+      let schedule = getScheduleById(r[1]);
+      displayRow[1] = schedule ? `${schedule[1]} (${schedule[2]})` : r[1];
+      displayRow[2] = getPersonName(r[2]); // 人员ID -> 姓名
+    }
+    if (k === 'notices') {
+      displayRow[1] = getPersonName(r[1]); // 通知对象ID -> 姓名
+      displayRow[3] = r[3]; // 关联赛程ID
+    }
+    if (k === 'venues') {
+      displayRow[5] = getPersonName(r[5]); // 责任人ID -> 姓名
+    }
+    
+    return `<tr>${cols.map((c, idx) => {
+      // 主表（people/venues/events）可编辑，其他表的ID字段可编辑，但展示名称字段不可编辑
+      let isEditable = edit && (k === 'people' || k === 'venues' || k === 'events' ||
+        (k === 'regs' && [0,1,2,3,4,5].includes(idx)) ||
+        (k === 'schedules' && [0,1,5,6,7].includes(idx)) ||
+        (k === 'tasks' && [0,1,2,3,4,5,6,7,9].includes(idx)) ||
+        (k === 'results' && [0,1,2,5,6,7].includes(idx)) ||
+        (k === 'notices' && [0,1,2,3,4,5,6,7].includes(idx)));
+      return `<td ${isEditable ? `contenteditable="true" onblur="editCell('${k}',${i},${idx},this.innerText)"` : ''}>${displayRow[idx] ?? ''}</td>`;
+    }).join('')}<td><button class="btn danger" onclick="del('${k}',${i})">删除</button></td></tr>`;
+  }).join('');
+  
+  return `<div class="table-wrap"><table class="tbl" id="${id}"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}<th>操作</th></thead><tbody>${tbody || '<tr><td colspan="100" class="muted">暂无数据</td></tr>'}</tbody></table></div>`;
+}
+
+function editCell(k, i, j, v) {
+  if (!db[k] || !db[k][i]) return;
+  db[k][i][j] = v.trim();
+  save('已更新，关联数据自动同步');
+  render();
+}
+
+function del(k, i) {
+  if (confirm('确认删除？')) {
+    db[k].splice(i, 1);
+    save();
+    render();
+  }
+}
+
+function addForm(k) {
+  let cols = schema[k].c;
+  mt.textContent = '新增｜' + schema[k].t;
+  mb.innerHTML = `<div class="form">${cols.map(c => `<label>${c}<input id="f_${c}" placeholder="${c}"></label>`).join('')}</div><br><button class="btn primary" onclick="add('${k}')">保存</button>`;
+  modal.classList.add('show');
+}
+
+function add(k) {
+  let newRow = schema[k].c.map(c => document.getElementById('f_' + c)?.value.trim() || '');
+  if (!db[k]) db[k] = [];
+  db[k].push(newRow);
+  save();
+  closeM();
+  render();
+}
+
+function pasteForm(k) {
+  mt.textContent = 'Excel粘贴导入｜' + schema[k].t;
+  mb.innerHTML = `<p class="muted">从 Excel 复制数据区域（不复制表头），粘贴到下方。</p><textarea id="paste" style="width:100%;height:260px"></textarea><br><br><button class="btn primary" onclick="paste('${k}')">导入追加</button>`;
+  modal.classList.add('show');
+}
+
+function paste(k) {
+  let v = document.getElementById('paste').value.trim();
+  if (!v) return;
+  let rows = v.split(/\n/).map(x => x.split(/\t/));
+  if (!db[k]) db[k] = [];
+  db[k].push(...rows);
+  save();
+  closeM();
+  render();
+}
+
+function closeM() { modal.classList.remove('show'); }
+
+function filter(inp, id) {
+  let q = inp.value.toLowerCase();
+  let tbl = document.getElementById(id);
+  if (!tbl) return;
+  tbl.querySelectorAll('tbody tr').forEach(tr => {
+    tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function io() {
+  return `<div class="layout2"><div class="card"><h3>完整数据备份</h3><div class="toolbar"><button class="btn primary" onclick="jsonDown()">导出JSON</button><button class="btn danger" onclick="reset()">恢复示例数据</button></div><textarea style="width:100%;height:360px" readonly>${JSON.stringify(db, null, 2)}</textarea></div>
+  <div class="card"><h3>导入完整数据包</h3><textarea id="jin" style="width:100%;height:260px" placeholder='{"people":[...]}'></textarea><br><br><button class="btn ok" onclick="jsonIn()">导入JSON</button></div></div>`;
+}
+
+function blob(txt, name, type = 'text/plain') {
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function jsonDown() { blob(JSON.stringify(db, null, 2), '运动会系统数据备份.json', 'application/json'); }
+function jsonIn() {
+  try {
+    db = JSON.parse(document.getElementById('jin').value);
+    save();
+    go('dash');
+  } catch (e) { alert('JSON格式错误'); }
+}
+function reset() {
+  if (confirm('恢复示例数据会覆盖当前数据，确认？')) {
+    db = JSON.parse(JSON.stringify(sampleData));
+    save();
+    go('dash');
+  }
+}
+function csv(k) {
+  let rows = [schema[k].c, ...(db[k] || [])];
+  let s = '\ufeff' + rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  blob(s, schema[k].t + '.csv', 'text/csv;charset=utf-8');
+}
+function setPage() {
+  return `<div class="card"><h3>系统参数</h3><div class="form"><label>运动会名称<input value="2026年春季学生运动会"></label><label>主办单位<input value="机械工程学院"></label></div>
+  <p class="muted">⭐ 单一数据源设计：人员姓名、项目名称、场地名称只存储在对应的主表中。修改一处，全局同步。</p></div>`;
+}
+
+init();
+</script>
+</body></html>

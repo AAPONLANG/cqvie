@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重庆工业职业技术大学·MES教学·业务原型系统｜学生运动会数字化管理系统</title>
+  <style>
+    :root{
+      --bg:#06101f;--panel:rgba(10,25,48,.88);--panel2:rgba(15,38,70,.86);--ink:#eaf3ff;--muted:#8fb2d6;--line:rgba(84,176,255,.28);--blue:#28a8ff;--blue2:rgba(40,168,255,.14);--green:#20e3a2;--orange:#ffb454;--red:#ff5c7a;--shadow:0 18px 50px rgba(0,20,45,.45);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{background:#06101f}
+    body{margin:0;font-family:"Microsoft YaHei",Arial,sans-serif;background:
+      radial-gradient(circle at 15% 0%,rgba(40,168,255,.28),transparent 28%),
+      radial-gradient(circle at 85% 10%,rgba(32,227,162,.16),transparent 26%),
+      linear-gradient(135deg,#06101f 0%,#0a1730 46%,#07111f 100%);color:var(--ink);min-height:100vh;position:relative;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:
+      linear-gradient(rgba(66,153,225,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(66,153,225,.07) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 88%)}
+    body:after{content:"";position:fixed;inset:auto -10% -35% -10%;height:42vh;background:radial-gradient(ellipse at center,rgba(40,168,255,.18),transparent 62%);pointer-events:none}
+    header{position:relative;margin:18px 20px 0;border:1px solid rgba(84,176,255,.34);border-radius:24px;background:
+      linear-gradient(135deg,rgba(8,31,67,.96),rgba(7,49,93,.88) 54%,rgba(0,161,255,.35)),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 90px);color:#fff;padding:28px 34px 26px;box-shadow:var(--shadow);overflow:hidden}
+    header:before{content:"SPORTS EVENT DIGITAL OPERATIONS";position:absolute;right:26px;top:18px;font-size:12px;letter-spacing:3px;color:rgba(189,230,255,.42)}
+    header:after{content:"";position:absolute;right:-80px;bottom:-120px;width:310px;height:310px;border:1px solid rgba(95,207,255,.26);border-radius:50%;box-shadow:0 0 0 28px rgba(95,207,255,.06),0 0 0 58px rgba(95,207,255,.035)}
+    header h1{margin:0;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}.eyebrow{font-size:15px;letter-spacing:1.5px;color:#9bdcff;font-weight:600}.main-title{font-size:32px;letter-spacing:1px;font-weight:800;text-shadow:0 0 18px rgba(40,168,255,.35)}
+    header p{margin:14px 0 0;opacity:.93;line-height:1.75;max-width:1100px;color:#cfe8ff;position:relative;z-index:1}
+    .wrap{display:grid;grid-template-columns:282px 1fr;gap:20px;padding:20px;align-items:start;position:relative;z-index:1}
+    nav{position:sticky;top:16px;background:linear-gradient(180deg,rgba(10,25,48,.92),rgba(7,18,34,.94));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;backdrop-filter:blur(14px)}
+    nav .logo{font-weight:700;color:#dff5ff;margin:4px 8px 16px;font-size:15px;line-height:1.45;border-left:3px solid var(--blue);padding-left:12px;text-shadow:0 0 12px rgba(40,168,255,.35)}
+    nav .logo span{display:block;color:#8bd8ff;font-size:12px;font-weight:600;letter-spacing:.6px}.navbtn{width:100%;display:block;text-align:left;border:1px solid transparent;background:transparent;border-radius:13px;padding:12px 13px;margin:6px 0;cursor:pointer;color:#bad3ee;font-size:14px;transition:.18s}
+    .navbtn:hover{background:rgba(40,168,255,.11);border-color:rgba(40,168,255,.26);color:#fff;transform:translateX(2px)}.navbtn.active{background:linear-gradient(90deg,rgba(40,168,255,.24),rgba(32,227,162,.09));border-color:rgba(40,168,255,.55);color:#fff;font-weight:700;box-shadow:inset 0 0 18px rgba(40,168,255,.12)}
+    main{min-width:0}.card{background:linear-gradient(180deg,var(--panel),rgba(7,19,38,.88));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px;backdrop-filter:blur(12px);position:relative;overflow:hidden}.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.8}
+    .section{display:none}.section.active{display:block}.titleline{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+    h2{margin:0 0 10px;font-size:22px;color:#ecf7ff;letter-spacing:.3px} h3{margin:18px 0 10px;font-size:17px;color:#d7ecff}.hint{color:var(--muted);font-size:14px;line-height:1.75}.tag{display:inline-block;background:rgba(40,168,255,.14);color:#aee6ff;border:1px solid rgba(40,168,255,.26);border-radius:999px;padding:4px 10px;font-size:12px;margin:2px}
+    .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .metric{background:linear-gradient(145deg,rgba(12,39,76,.96),rgba(8,22,43,.92));border:1px solid rgba(40,168,255,.28);border-radius:16px;padding:17px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;right:-24px;top:-24px;width:78px;height:78px;border-radius:50%;background:rgba(40,168,255,.12)}.metric b{font-size:30px;color:#7fe3ff;text-shadow:0 0 18px rgba(40,168,255,.45)}.metric span{display:block;color:#9ebbd7;font-size:13px;margin-top:7px}
+    .flow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.flow .node{background:linear-gradient(180deg,rgba(16,47,86,.94),rgba(10,28,54,.94));border:1px solid rgba(94,195,255,.34);border-radius:13px;padding:11px 13px;min-width:116px;text-align:center;color:#dff4ff;box-shadow:inset 0 0 18px rgba(40,168,255,.06)}.arrow{color:#56d8ff;font-weight:800;text-shadow:0 0 10px rgba(40,168,255,.7)}
+    .tablebar{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}.btn{border:1px solid rgba(93,176,235,.35);background:rgba(14,35,65,.84);color:#dcefff;border-radius:11px;padding:9px 13px;cursor:pointer;font-size:13px;transition:.18s}.btn:hover{border-color:var(--blue);color:#fff;box-shadow:0 0 0 3px rgba(40,168,255,.1),0 0 20px rgba(40,168,255,.16)}.btn.primary{background:linear-gradient(135deg,#1168d9,#20b8ff);border-color:#48c7ff;color:#fff}.btn.danger{color:#ffd5dc;border-color:rgba(255,92,122,.5)}.btn.green{color:#b9ffe7;border-color:rgba(32,227,162,.5)}
+    .select,input,textarea{border:1px solid rgba(92,170,230,.35);border-radius:11px;padding:8px 10px;font-family:inherit;background:rgba(5,18,36,.86);color:#eaf6ff}.select{background:rgba(5,18,36,.95)}.search{min-width:220px}.pastebox{width:100%;min-height:92px;resize:vertical;display:none;margin-top:8px;font-size:13px}.pastebox.show{display:block}
+    .tablewrap{overflow:auto;border:1px solid rgba(84,176,255,.26);border-radius:15px;background:rgba(4,15,30,.88)}table{border-collapse:collapse;width:100%;min-width:920px}th,td{border-bottom:1px solid rgba(84,176,255,.16);border-right:1px solid rgba(84,176,255,.12);padding:9px 10px;text-align:left;font-size:13px;vertical-align:top}th{background:linear-gradient(180deg,rgba(20,55,98,.98),rgba(12,35,67,.98));color:#bdeaff;position:sticky;top:0;z-index:1}td{color:#e5f1ff;background:rgba(9,24,47,.62)}tr:hover td{background:rgba(40,168,255,.08)}td[contenteditable="true"]{background:rgba(8,26,50,.74)}td[contenteditable="true"]:focus{outline:2px solid rgba(40,168,255,.8);background:rgba(23,71,124,.76)}.op{white-space:nowrap}.small{font-size:12px;color:var(--muted)}
+    .mapping{width:100%;min-width:650px}.mapping td:first-child,.mapping th:first-child{width:190px;font-weight:700;color:#78dcff}.notice{background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.35);color:#ffe3bd;border-radius:14px;padding:12px 14px;line-height:1.7}.ok{background:rgba(32,227,162,.08);border:1px solid rgba(32,227,162,.34);color:#caffe9;border-radius:14px;padding:13px 15px;line-height:1.75}
+    .footer{color:#7fa4c7;text-align:center;padding:20px;font-size:12px;position:relative;z-index:1}.pill{border-radius:999px;padding:3px 9px;font-size:12px;background:rgba(40,168,255,.12);border:1px solid rgba(40,168,255,.22);color:#c9ecff}.status-待执行{background:rgba(255,180,84,.16);color:#ffd392}.status-进行中{background:rgba(40,168,255,.18);color:#9de2ff}.status-已完成{background:rgba(32,227,162,.16);color:#a9ffdf}.status-异常{background:rgba(255,92,122,.18);color:#ffc0cc}
+    @media(max-width:960px){.wrap{grid-template-columns:1fr}nav{position:static}.grid4,.grid3,.grid2{grid-template-columns:1fr}header{margin:12px 12px 0;padding:24px}.main-title{font-size:26px}}
+    @media print{body{background:#fff;color:#000}nav,.tablebar,.btn,.pastebox{display:none!important}.wrap{display:block;padding:0}.card{box-shadow:none;break-inside:avoid;background:#fff;color:#000}header{box-shadow:none;background:#fff;color:#000}}
+  </style>
+</head>
+<body>
+<header>
+  <h1><span class="eyebrow">重庆工业职业技术大学·MES教学·业务原型系统</span><span class="main-title">学生运动会数字化管理系统</span></h1>
+  <p>面向赛事组织、人员资源、场地设施、任务派单、赛程排产、成绩记录与数据看板的数字化业务原型系统。</p>
+</header>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span>重庆工业职业技术大学·MES教学·业务原型系统</span><strong>学生运动会数字化管理系统</strong></div>
+    <button class="navbtn active" data-target="home">系统首页 / 看板</button>
+    <button class="navbtn" data-target="mapping">MES对应关系</button>
+    <button class="navbtn" data-target="tables">数据表管理</button>
+    <button class="navbtn" data-target="process">业务流程演示</button>
+    <button class="navbtn" data-target="guide">课堂使用说明</button>
+  </nav>
+  <main>
+    <section id="home" class="section active">
+      <div class="card">
+        <div class="titleline"><div><h2>系统首页 / 数据看板</h2><div class="hint">数据来自下面“数据表管理”中的各张表。修改表格后，点击“保存当前表”或“重新统计看板”。</div></div><button class="btn primary" onclick="renderDashboard()">重新统计看板</button></div>
+        <div class="grid4" id="metrics"></div>
+      </div>
+      <div class="card">
+        <h2>从 Excel 到系统的数字化链路</h2>
+        <div class="flow">
+          <div class="node">人员资源表</div><div class="arrow">→</div><div class="node">比赛项目定义</div><div class="arrow">→</div><div class="node">项目流程模板</div><div class="arrow">→</div><div class="node">报名分组</div><div class="arrow">→</div><div class="node">任务派单</div><div class="arrow">→</div><div class="node">赛程排产</div><div class="arrow">→</div><div class="node">成绩记录</div>
+        </div>
+        <p class="hint">这条链路对应 MES 中常见的“基础数据 → 产品定义 → 工艺路线 → 生产工单 → 资源调度 → 生产执行 → 数据采集”。</p>
+      </div>
+      <div class="card">
+        <h2>最近赛程</h2>
+        <div class="tablewrap"><table id="recentSchedule"></table></div>
+      </div>
+    </section>
+
+    <section id="mapping" class="section">
+      <div class="card">
+        <h2>运动会案例与 MES 概念对应关系</h2>
+        <table class="mapping">
+          <thead><tr><th>MES概念</th><th>运动会案例中的对应</th><th>学生要理解的数字化思想</th></tr></thead>
+          <tbody>
+            <tr><td>生产资源管理</td><td>人员、裁判、志愿者、场地、跑道、器材</td><td>资源不是一句话描述，而是有编号、类别、能力、状态、位置等结构化字段。</td></tr>
+            <tr><td>产品定义管理</td><td>比赛项目定义，如100米、跳远、接力赛</td><td>“做什么”要先标准化定义，包含规则、成绩单位、参与人数、所需资源。</td></tr>
+            <tr><td>工艺路线</td><td>检录、候场、比赛、成绩记录、复核、公布</td><td>任何任务都可以被拆成有顺序、有负责人、有数据输出的步骤。</td></tr>
+            <tr><td>物料/BOM</td><td>号码布、检录表、发令器、秒表、皮尺、成绩单</td><td>完成任务需要消耗或占用物品，必须提前准备和确认。</td></tr>
+            <tr><td>工单/任务单</td><td>通知某裁判、某组运动员在某时间到某场地执行任务</td><td>系统不是只存资料，还要把任务派给具体资源。</td></tr>
+            <tr><td>排产/调度</td><td>赛程安排：时间、项目、场地、人员、状态</td><td>排产就是在有限资源下安排任务，避免时间冲突和资源冲突。</td></tr>
+            <tr><td>生产执行采集</td><td>运动员到场、开始比赛、记录成绩、确认排名</td><td>执行过程中的数据要及时采集，形成可追溯记录。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tables" class="section">
+      <div class="card">
+        <div class="titleline">
+          <div><h2>数据表管理</h2><div class="hint">选择一张表，直接编辑单元格。也可以从 Excel 复制区域后粘贴导入。第一行必须是表头，字段名建议与当前表一致。</div></div>
+          <div><button class="btn green" onclick="downloadAllJson()">导出全部JSON</button><label class="btn">导入JSON<input type="file" accept="application/json" style="display:none" onchange="importAllJson(event)"></label></div>
+        </div>
+        <div class="tablebar">
+          <select id="tableSelect" class="select" onchange="switchTable(this.value)"></select>
+          <input class="search" id="searchInput" placeholder="搜索当前表内容" oninput="renderCurrentTable()" />
+          <button class="btn primary" onclick="addRow()">新增一行</button>
+          <button class="btn" onclick="saveCurrentTable()">保存当前表</button>
+          <button class="btn" onclick="togglePasteBox()">从Excel粘贴导入</button>
+          <button class="btn" onclick="downloadCsv()">导出CSV</button>
+          <button class="btn danger" onclick="resetCurrentTable()">恢复示例数据</button>
+        </div>
+        <textarea id="pasteBox" class="pastebox" placeholder="操作：在 Excel 中复制包含表头的数据区域，粘贴到这里，然后点击“解析粘贴内容”。"></textarea>
+        <div class="tablebar" id="pasteActions" style="display:none"><button class="btn primary" onclick="importPastedText()">解析粘贴内容并导入</button><button class="btn" onclick="togglePasteBox(false)">取消</button></div>
+        <div class="notice">教学提示：这不是为了做复杂系统，而是让学生看到“Excel 的每一列 = 系统数据库字段”，“Excel 的每一行 = 系统中的一条记录”，“编号字段 = 表与表之间的连接线”。</div>
+      </div>
+      <div class="card">
+        <h2 id="currentTableTitle">当前表</h2>
+        <div class="hint" id="currentTableDesc"></div>
+        <div class="tablewrap"><table id="dataTable"></table></div>
+      </div>
+    </section>
+
+    <section id="process" class="section">
+      <div class="card">
+        <h2>业务流程演示：一次 100 米决赛如何被系统调度？</h2>
+        <div class="grid2">
+          <div class="ok"><b>1. 基础数据准备</b><br>先维护人员资源、设施场地、比赛项目定义和流程模板。没有基础数据，后面不能准确派单。</div>
+          <div class="ok"><b>2. 报名形成需求</b><br>报名分组表告诉系统：谁参加哪个项目、属于哪个班级、分在哪一组。</div>
+          <div class="ok"><b>3. 任务派单</b><br>系统把检录、裁判、计时、记录、器材准备等任务派给具体人员和资源。</div>
+          <div class="ok"><b>4. 赛程排产</b><br>排产表把项目安排到具体时间和场地，并检查场地、裁判、运动员是否冲突。</div>
+          <div class="ok"><b>5. 执行采集</b><br>比赛开始后，记录到场、成绩、排名、复核状态。成绩表就是执行结果数据。</div>
+          <div class="ok"><b>6. 看板追溯</b><br>看板统计已完成项目、待执行任务、成绩数量等，用于现场管理。</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>可让学生思考的三个问题</h2>
+        <p class="hint">① 如果同一个裁判在同一时间被安排到两个项目，系统怎么发现？<br>② 如果某个场地状态是“维修中”，排产时应该如何提示？<br>③ 如果成绩有争议，系统应该保留哪些字段才能追溯？</p>
+      </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="card">
+        <h2>课堂使用说明</h2>
+        <h3>一、建议课堂任务</h3>
+        <p class="hint">把学生分为数据组、项目组、资源组、调度组、成绩组。每组负责填写一类 Excel 数据，再导入系统查看是否能形成完整运动会管理流程。</p>
+        <h3>二、建议学生填写顺序</h3>
+        <p class="hint">01 人员资源 → 02 设施场地资源 → 03 比赛项目定义 → 04 项目流程模板 → 05 报名分组 → 06 任务派单 → 07 赛程排产 → 08 成绩记录。</p>
+        <h3>三、和后续前端开发的关系</h3>
+        <p class="hint">这份 HTML 已经把前端需要的数据结构整理出来。后续让 AI 写正式前端时，可以直接说明：请按照这些表设计页面、字段、增删改查、导入导出、看板统计和排产检查功能。</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="footer">重庆工业职业技术大学·MES教学·业务原型系统｜学生运动会数字化管理系统｜本地浏览器存储</div>
+<script>
+const schema = {
+  people:{name:'01_人员资源',desc:'把“人”作为资源建模：学生、裁判、志愿者、记录员等。',key:'人员编号',cols:['人员编号','姓名','班级/部门','角色','能力标签','联系电话','状态','备注']},
+  facilities:{name:'02_设施场地资源',desc:'把场地和设施作为资源建模：跑道、沙坑、秒表、发令器等。',key:'资源编号',cols:['资源编号','资源名称','资源类别','位置','能力/规格','状态','负责人','备注']},
+  events:{name:'03_比赛项目定义',desc:'定义比赛项目，相当于 MES 的产品定义管理。',key:'项目编号',cols:['项目编号','项目名称','项目类别','成绩单位','每组人数','所需场地类型','所需器材','规则说明']},
+  routes:{name:'04_项目流程模板',desc:'定义每类项目的执行流程，相当于工艺路线。',key:'流程编号',cols:['流程编号','项目编号','步骤序号','步骤名称','负责人角色','输入数据','输出数据','注意事项']},
+  signup:{name:'05_报名分组',desc:'记录运动员报名信息，相当于需求/订单来源。',key:'报名编号',cols:['报名编号','项目编号','项目名称','运动员编号','运动员姓名','班级','组别','赛道/顺序','报名状态']},
+  tasks:{name:'06_任务派单',desc:'把检录、裁判、计时、记录、器材准备等任务派给具体人员。',key:'任务编号',cols:['任务编号','任务类型','关联项目编号','关联赛程编号','执行人员编号','执行人员姓名','执行时间','执行地点','任务状态','备注']},
+  schedule:{name:'07_赛程排产',desc:'安排比赛时间、场地、负责人和状态，相当于排产计划。',key:'赛程编号',cols:['赛程编号','项目编号','项目名称','组别','开始时间','结束时间','场地资源编号','场地名称','主裁判编号','状态']},
+  results:{name:'08_成绩记录',desc:'记录比赛执行结果，相当于生产执行数据采集。',key:'成绩编号',cols:['成绩编号','赛程编号','项目编号','项目名称','运动员编号','运动员姓名','班级','成绩','单位','排名','复核状态','记录员']}
+};
+const sample = {
+  people:[
+    {'人员编号':'P001','姓名':'张明','班级/部门':'机械231班','角色':'运动员','能力标签':'短跑','联系电话':'13800000001','状态':'可用','备注':'参加100米'},
+    {'人员编号':'P002','姓名':'李华','班级/部门':'机械232班','角色':'运动员','能力标签':'跳远','联系电话':'13800000002','状态':'可用','备注':''},
+    {'人员编号':'P003','姓名':'王老师','班级/部门':'机电学院','角色':'主裁判','能力标签':'田径裁判','联系电话':'13800000003','状态':'可用','备注':'负责径赛'},
+    {'人员编号':'P004','姓名':'赵婷','班级/部门':'学生会','角色':'记录员','能力标签':'成绩录入','联系电话':'13800000004','状态':'可用','备注':''}
+  ],
+  facilities:[
+    {'资源编号':'F001','资源名称':'东操场跑道1-8道','资源类别':'场地','位置':'东操场','能力/规格':'400米标准跑道','状态':'可用','负责人':'王老师','备注':''},
+    {'资源编号':'F002','资源名称':'跳远沙坑','资源类别':'场地','位置':'东操场北侧','能力/规格':'助跑道+沙坑','状态':'可用','负责人':'刘老师','备注':''},
+    {'资源编号':'F003','资源名称':'电子秒表A组','资源类别':'器材','位置':'器材室','能力/规格':'6块秒表','状态':'可用','负责人':'赵婷','备注':''},
+    {'资源编号':'F004','资源名称':'发令器','资源类别':'器材','位置':'器材室','能力/规格':'径赛发令','状态':'可用','负责人':'王老师','备注':''}
+  ],
+  events:[
+    {'项目编号':'E001','项目名称':'男子100米','项目类别':'径赛','成绩单位':'秒','每组人数':'8','所需场地类型':'跑道','所需器材':'发令器、秒表、号码布','规则说明':'按用时从小到大排名'},
+    {'项目编号':'E002','项目名称':'女子跳远','项目类别':'田赛','成绩单位':'米','每组人数':'12','所需场地类型':'沙坑','所需器材':'皮尺、成绩记录表','规则说明':'取最好一次成绩排名'},
+    {'项目编号':'E003','项目名称':'4×100米接力','项目类别':'径赛','成绩单位':'秒','每组人数':'4人/队','所需场地类型':'跑道','所需器材':'接力棒、发令器、秒表','规则说明':'团队项目，按用时排名'}
+  ],
+  routes:[
+    {'流程编号':'R001','项目编号':'E001','步骤序号':'1','步骤名称':'检录','负责人角色':'检录员','输入数据':'报名名单','输出数据':'到场确认','注意事项':'核对姓名和号码布'},
+    {'流程编号':'R002','项目编号':'E001','步骤序号':'2','步骤名称':'候场分道','负责人角色':'志愿者','输入数据':'分组赛道','输出数据':'运动员就位','注意事项':'避免赛道错误'},
+    {'流程编号':'R003','项目编号':'E001','步骤序号':'3','步骤名称':'比赛计时','负责人角色':'计时裁判','输入数据':'发令信号','输出数据':'原始成绩','注意事项':'多人复核'},
+    {'流程编号':'R004','项目编号':'E001','步骤序号':'4','步骤名称':'成绩录入','负责人角色':'记录员','输入数据':'原始成绩','输出数据':'成绩记录','注意事项':'录入后复核'}
+  ],
+  signup:[
+    {'报名编号':'S001','项目编号':'E001','项目名称':'男子100米','运动员编号':'P001','运动员姓名':'张明','班级':'机械231班','组别':'第1组','赛道/顺序':'3道','报名状态':'已确认'},
+    {'报名编号':'S002','项目编号':'E002','项目名称':'女子跳远','运动员编号':'P002','运动员姓名':'李华','班级':'机械232班','组别':'第1组','赛道/顺序':'第5跳','报名状态':'已确认'}
+  ],
+  tasks:[
+    {'任务编号':'T001','任务类型':'检录','关联项目编号':'E001','关联赛程编号':'PL001','执行人员编号':'P004','执行人员姓名':'赵婷','执行时间':'2026-05-10 08:40','执行地点':'东操场检录处','任务状态':'待执行','备注':'提前20分钟检录'},
+    {'任务编号':'T002','任务类型':'主裁判','关联项目编号':'E001','关联赛程编号':'PL001','执行人员编号':'P003','执行人员姓名':'王老师','执行时间':'2026-05-10 09:00','执行地点':'东操场跑道','任务状态':'待执行','备注':''}
+  ],
+  schedule:[
+    {'赛程编号':'PL001','项目编号':'E001','项目名称':'男子100米','组别':'第1组','开始时间':'2026-05-10 09:00','结束时间':'2026-05-10 09:10','场地资源编号':'F001','场地名称':'东操场跑道1-8道','主裁判编号':'P003','状态':'待执行'},
+    {'赛程编号':'PL002','项目编号':'E002','项目名称':'女子跳远','组别':'第1组','开始时间':'2026-05-10 09:20','结束时间':'2026-05-10 09:50','场地资源编号':'F002','场地名称':'跳远沙坑','主裁判编号':'P003','状态':'待执行'}
+  ],
+  results:[
+    {'成绩编号':'G001','赛程编号':'PL001','项目编号':'E001','项目名称':'男子100米','运动员编号':'P001','运动员姓名':'张明','班级':'机械231班','成绩':'12.58','单位':'秒','排名':'1','复核状态':'已复核','记录员':'赵婷'}
+  ]
+};
+let data = {}; let current='people';
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){const saved=localStorage.getItem('sports_mes_data_v1');data=saved?JSON.parse(saved):clone(sample)}
+function persist(){localStorage.setItem('sports_mes_data_v1',JSON.stringify(data));renderDashboard();}
+function init(){load();const sel=document.getElementById('tableSelect');Object.keys(schema).forEach(k=>{const op=document.createElement('option');op.value=k;op.textContent=schema[k].name;sel.appendChild(op)});switchTable(current);renderDashboard();}
+function navInit(){document.querySelectorAll('.navbtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(btn.dataset.target).classList.add('active');renderDashboard();}))}
+function switchTable(k){current=k;document.getElementById('tableSelect').value=k;document.getElementById('currentTableTitle').textContent=schema[k].name;document.getElementById('currentTableDesc').textContent=schema[k].desc+' 主键字段：'+schema[k].key;renderCurrentTable();}
+function renderCurrentTable(){const table=document.getElementById('dataTable');const sch=schema[current];const q=(document.getElementById('searchInput').value||'').trim();let rows=data[current]||[];if(q){rows=rows.filter(r=>Object.values(r).join(' ').includes(q))}let html='<thead><tr>'+sch.cols.map(c=>`<th>${c}</th>`).join('')+'<th>操作</th></tr></thead><tbody>';rows.forEach((r,idx)=>{const realIdx=(data[current]||[]).indexOf(r);html+='<tr>'+sch.cols.map(c=>`<td contenteditable="true" onblur="editCell(${realIdx},'${escapeQuote(c)}',this.innerText)">${escapeHtml(r[c]||'')}</td>`).join('')+`<td class="op"><button class="btn danger" onclick="deleteRow(${realIdx})">删除</button></td></tr>`});html+='</tbody>';table.innerHTML=html;}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function escapeQuote(s){return String(s).replace(/'/g,"\\'")}
+function editCell(i,c,v){data[current][i][c]=v.trim();persist();}
+function addRow(){const row={};schema[current].cols.forEach(c=>row[c]='');data[current].push(row);persist();renderCurrentTable();}
+function deleteRow(i){if(confirm('确定删除这一行吗？')){data[current].splice(i,1);persist();renderCurrentTable();}}
+function saveCurrentTable(){persist();alert('已保存到浏览器本地存储。');}
+function resetCurrentTable(){if(confirm('将当前表恢复为示例数据？')){data[current]=clone(sample[current]);persist();renderCurrentTable();}}
+function togglePasteBox(force){const box=document.getElementById('pasteBox'), act=document.getElementById('pasteActions');const show=force===undefined?!box.classList.contains('show'):force;box.classList.toggle('show',show);act.style.display=show?'flex':'none';if(show)box.focus();}
+function importPastedText(){const txt=document.getElementById('pasteBox').value.trim();if(!txt){alert('请先粘贴 Excel 数据。');return}const lines=txt.split(/\r?\n/).filter(Boolean);const headers=lines[0].split('\t').map(x=>x.trim());const rows=lines.slice(1).map(line=>{const vals=line.split('\t');const o={};schema[current].cols.forEach(c=>{const idx=headers.indexOf(c);o[c]=idx>=0?(vals[idx]||'').trim():''});return o});data[current]=rows;persist();renderCurrentTable();togglePasteBox(false);alert('导入完成：'+rows.length+' 行。');}
+function downloadCsv(){const sch=schema[current];let csv='\ufeff'+sch.cols.join(',')+'\n'+(data[current]||[]).map(r=>sch.cols.map(c=>'"'+String(r[c]||'').replace(/"/g,'""')+'"').join(',')).join('\n');downloadText(csv,sch.name+'.csv','text/csv;charset=utf-8');}
+function downloadAllJson(){downloadText(JSON.stringify(data,null,2),'学生运动会MES教学数据.json','application/json;charset=utf-8')}
+function importAllJson(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);Object.keys(schema).forEach(k=>{if(Array.isArray(obj[k]))data[k]=obj[k]});persist();renderCurrentTable();alert('JSON导入完成。')}catch(err){alert('JSON格式错误。')}};reader.readAsText(f,'utf-8');}
+function downloadText(text,name,type){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function renderDashboard(){if(!data.people)return;const metrics=[['人员资源',data.people.length],['设施场地',data.facilities.length],['比赛项目',data.events.length],['赛程数量',data.schedule.length],['任务派单',data.tasks.length],['成绩记录',data.results.length],['待执行赛程',data.schedule.filter(x=>x['状态']==='待执行').length],['已完成赛程',data.schedule.filter(x=>x['状态']==='已完成').length]];document.getElementById('metrics').innerHTML=metrics.map(m=>`<div class="metric"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('');renderRecentSchedule();}
+function renderRecentSchedule(){const rows=(data.schedule||[]).slice(0,6);let html='<thead><tr><th>赛程编号</th><th>项目名称</th><th>组别</th><th>开始时间</th><th>场地</th><th>状态</th></tr></thead><tbody>';rows.forEach(r=>{let st=r['状态']||'';html+=`<tr><td>${escapeHtml(r['赛程编号'])}</td><td>${escapeHtml(r['项目名称'])}</td><td>${escapeHtml(r['组别'])}</td><td>${escapeHtml(r['开始时间'])}</td><td>${escapeHtml(r['场地名称'])}</td><td><span class="pill status-${st}">${escapeHtml(st)}</span></td></tr>`});html+='</tbody>';document.getElementById('recentSchedule').innerHTML=html;}
+navInit();init();
+</script>
+</body>
+</html>
